@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ChevronRight, KeyRound, Loader2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { InstallAppRow } from "@/components/install-app-row"
 import { LanguageToggle } from "@/components/language-toggle"
 import { SectionLabel } from "@/components/lytli-ui"
 import { SheetModal, Field, inputClass } from "@/components/sheet-modal"
@@ -134,6 +135,7 @@ export function AccountClient({
         )}
       </section>
 
+      <InstallAppRow />
         <NotificationsToggle />
         <FamilyUpdatesToggle initialEnabled={familyUpdates} />
 

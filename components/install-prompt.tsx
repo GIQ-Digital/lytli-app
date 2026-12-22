@@ -1,88 +1,79 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { Share, SquarePlus, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { X } from "lucide-react"
+import { InstallSteps } from "@/components/install-steps"
 import { LytliLogo } from "@/components/lytli-logo"
 import { useLanguage } from "@/components/language-provider"
+import {
+  canPromptInstall,
+  finishInvite,
+  getInstallTarget,
+  getInviteState,
+  promptInstall,
+  snoozeInvite,
+  subscribeToInstall,
+  type InstallTarget,
+} from "@/lib/install"
 
-const STORAGE_KEY = "lytli-install-prompt"
 const SHOW_DELAY_MS = 1200
-
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
-}
-
-type Platform = "android" | "ios"
-
-function isStandalone() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  )
-}
-
-function isIos() {
-  const ua = navigator.userAgent
-  return /iphone|ipad|ipod/i.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1)
-}
+// How long to wait for Android's own install offer before showing the manual steps.
+const ANDROID_FALLBACK_MS = 6000
 
 export function InstallPrompt() {
   const { t } = useLanguage()
-  const [platform, setPlatform] = useState<Platform | null>(null)
-  const [showIosSteps, setShowIosSteps] = useState(false)
-  const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null)
+  const [target, setTarget] = useState<InstallTarget | null>(null)
+  const [showSteps, setShowSteps] = useState(false)
 
   useEffect(() => {
-    if (isStandalone() || localStorage.getItem(STORAGE_KEY)) return
+    const found = getInstallTarget()
+    const invite = getInviteState()
+    if (!found || invite === "quiet") return
 
     let timer: ReturnType<typeof setTimeout> | undefined
-
-    if (isIos()) {
-      timer = setTimeout(() => setPlatform("ios"), SHOW_DELAY_MS)
-      return () => clearTimeout(timer)
+    const showIn = (ms: number) => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setTarget(found), ms)
     }
 
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault()
-      deferredPrompt.current = event as BeforeInstallPromptEvent
-      timer = setTimeout(() => setPlatform("android"), SHOW_DELAY_MS)
-    }
-    const onInstalled = () => {
-      localStorage.setItem(STORAGE_KEY, "installed")
-      deferredPrompt.current = null
-      setPlatform(null)
-    }
+    if (found !== "android" || canPromptInstall()) showIn(SHOW_DELAY_MS)
+    // With no offer from the browser Lytli may already be installed, so ask only once.
+    else if (invite === "new") showIn(ANDROID_FALLBACK_MS)
 
-    window.addEventListener("beforeinstallprompt", onBeforeInstall)
-    window.addEventListener("appinstalled", onInstalled)
+    const unsubscribe = subscribeToInstall(() => {
+      if (canPromptInstall()) showIn(SHOW_DELAY_MS)
+      else if (getInviteState() === "quiet") {
+        clearTimeout(timer)
+        setTarget(null)
+      }
+    })
     return () => {
       clearTimeout(timer)
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall)
-      window.removeEventListener("appinstalled", onInstalled)
+      unsubscribe()
     }
   }, [])
 
   function dismiss() {
-    localStorage.setItem(STORAGE_KEY, "dismissed")
-    setPlatform(null)
+    snoozeInvite()
+    setTarget(null)
+  }
+
+  function done() {
+    // In-app browsers only got as far as "open this elsewhere", so ask again later.
+    if (target === "ios" || target === "android") finishInvite()
+    else snoozeInvite()
+    setTarget(null)
   }
 
   async function install() {
-    if (platform === "ios") {
-      setShowIosSteps(true)
-      return
-    }
-    const promptEvent = deferredPrompt.current
-    if (!promptEvent) return
-    await promptEvent.prompt()
-    const { outcome } = await promptEvent.userChoice
-    deferredPrompt.current = null
-    localStorage.setItem(STORAGE_KEY, outcome === "accepted" ? "installed" : "dismissed")
-    setPlatform(null)
+    const outcome = await promptInstall()
+    if (outcome === "unavailable") return setShowSteps(true)
+    if (outcome === "accepted") finishInvite()
+    else snoozeInvite()
+    setTarget(null)
   }
 
-  if (!platform) return null
+  if (!target) return null
 
   return (
     <div className="fixed inset-x-0 bottom-20 z-40 mx-auto w-full max-w-[390px] px-4">
@@ -113,18 +104,7 @@ export function InstallPrompt() {
           </div>
         </div>
 
-        {showIosSteps ? (
-          <ol className="flex flex-col gap-2 rounded-xl bg-mint p-3 text-[14px] text-green-darker">
-            <li className="flex items-center gap-2">
-              <Share className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <span>{t("installIosStep1")}</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <SquarePlus className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <span>{t("installIosStep2")}</span>
-            </li>
-          </ol>
-        ) : null}
+        {showSteps && <InstallSteps target={target} />}
 
         <div className="flex items-center gap-2">
           <button
@@ -134,10 +114,10 @@ export function InstallPrompt() {
           >
             {t("installNotNow")}
           </button>
-          {showIosSteps ? (
+          {showSteps ? (
             <button
               type="button"
-              onClick={dismiss}
+              onClick={done}
               className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-[14px] font-semibold text-primary-foreground hover:opacity-90"
             >
               {t("installGotIt")}
