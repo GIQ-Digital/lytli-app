@@ -13,16 +13,14 @@ export function LytliLogo({ size = 52, className }: { size?: number; className?:
       role="img"
       aria-label="Lytli"
     >
-      <rect width="200" height="200" rx={radius * (200 / size)} ry={radius * (200 / size)} fill="#E85D75" />
+      <rect width="200" height="200" rx={radius * (200 / size)} ry={radius * (200 / size)} fill="#F08060" />
       <path
-        d="M100 48 C78 48 58 66 58 90 C58 112 74 126 100 152 C126 126 142 112 142 90 C142 66 122 48 100 48Z"
+        d="M100 46 C75 46 54 67 54 91 C54 114 70 130 100 158 C130 130 146 114 146 91 C146 67 125 46 100 46 Z"
         fill="none"
         stroke="white"
-        strokeWidth={8}
+        strokeWidth={11}
         strokeLinejoin="round"
       />
-      <circle cx="100" cy="165" r="4.5" fill="white" />
-      <circle cx="100" cy="180" r="3" fill="white" />
     </svg>
   )
 }

@@ -93,10 +93,10 @@ export function NotificationsToggle() {
       <div className="flex items-center gap-3">
         <Bell className="h-4 w-4 shrink-0 text-green-dark" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p id="notifications-label" className="text-[13px] font-medium text-foreground">
+          <p id="notifications-label" className="text-[15px] font-medium text-foreground">
             {t("notifications")}
           </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{statusLabel}</p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{statusLabel}</p>
         </div>
         {busy && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />}
         <button
@@ -118,7 +118,7 @@ export function NotificationsToggle() {
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-destructive">
+        <p role="alert" className="mt-2 text-[13px] text-destructive">
           {t("notificationsFailed")}
         </p>
       )}

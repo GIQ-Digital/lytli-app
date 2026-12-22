@@ -29,10 +29,10 @@ export function FamilyUpdatesToggle({ initialEnabled }: { initialEnabled: boolea
     <div className="mb-3.5 rounded-2xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div id="family-updates-label" className="text-[13px] font-medium text-foreground">
+          <div id="family-updates-label" className="text-[15px] font-medium text-foreground">
             {t("familyUpdates")}
           </div>
-          <div className="text-[11px] leading-relaxed text-muted-foreground">{t("familyUpdatesHint")}</div>
+          <div className="text-[13px] leading-relaxed text-muted-foreground">{t("familyUpdatesHint")}</div>
         </div>
         <button
           type="button"
@@ -55,7 +55,7 @@ export function FamilyUpdatesToggle({ initialEnabled }: { initialEnabled: boolea
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-destructive">
+        <p role="alert" className="mt-2 text-[13px] text-destructive">
           {t("notificationsFailed")}
         </p>
       )}

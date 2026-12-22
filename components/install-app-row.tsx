@@ -35,7 +35,7 @@ export function InstallAppRow() {
       <button
         type="button"
         onClick={install}
-        className="mb-3.5 flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left text-[13px] font-medium text-foreground cursor-pointer"
+        className="mb-3.5 flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left text-[15px] font-medium text-foreground cursor-pointer"
       >
         <Smartphone className="h-4 w-4 shrink-0 text-green-dark" aria-hidden="true" />
         <span className="flex-1">{t("installTitle")}</span>
@@ -46,7 +46,7 @@ export function InstallAppRow() {
         <button
           type="button"
           onClick={done}
-          className="mt-4 w-full rounded-full bg-primary py-3.5 text-sm font-medium text-primary-foreground cursor-pointer"
+          className="mt-4 w-full rounded-full bg-coral py-4.5 text-[16px] font-bold text-coral-foreground cursor-pointer"
         >
           {t("installGotIt")}
         </button>

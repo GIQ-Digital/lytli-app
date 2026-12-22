@@ -13,7 +13,7 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
   const pct = ((value - 1) / 4) * 100
   return (
     <div className="mb-3">
-      <label className="mb-1.5 block text-xs text-amber-text">{label}</label>
+      <label className="mb-1.5 block text-[13px] text-amber-text">{label}</label>
       <input
         type="range"
         min={1}
@@ -22,8 +22,8 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
-        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-amber-border accent-[#BA7517]"
-        style={{ background: `linear-gradient(to right, #BA7517 ${pct}%, #FAC775 ${pct}%)` }}
+        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-amber-border accent-[#8a5208]"
+        style={{ background: `linear-gradient(to right, #8a5208 ${pct}%, #FAC775 ${pct}%)` }}
       />
     </div>
   )
@@ -82,7 +82,7 @@ export function ProfileClient({
         {initial}
       </div>
       <div className="text-center text-lg font-semibold text-foreground">{recipientName}</div>
-      <div className="mb-3 text-center text-[13px] text-muted-foreground">
+      <div className="mb-3 text-center text-[15px] text-muted-foreground">
         {recipientAge ? `${recipientAge} ${t("years")}` : ""}
         {recipientAge && relationship ? " · " : ""}
         {relationship ?? ""}
@@ -90,7 +90,7 @@ export function ProfileClient({
       {conditions.length > 0 && (
         <div className="mb-4 flex flex-wrap justify-center gap-1.5">
           {conditions.map((c) => (
-            <span key={c} className="rounded-full border border-mint-border bg-mint px-3 py-1 text-xs text-green-darker">
+            <span key={c} className="rounded-full border border-mint-border bg-mint px-3 py-1 text-[13px] text-green-darker">
               {c}
             </span>
           ))}
@@ -99,7 +99,7 @@ export function ProfileClient({
 
       {/* Weekly check-in */}
       <div className="mb-3.5 rounded-2xl border border-amber-border bg-amber p-4">
-        <span className="mb-2 inline-block rounded-full bg-amber-border px-2.5 py-1 text-[11px] font-semibold text-amber-text">
+        <span className="mb-2 inline-block rounded-full bg-amber-border px-2.5 py-1 text-[13px] font-semibold text-amber-text">
           {t("weeklyCheckin")}
         </span>
         <h2 className="mb-3.5 text-[15px] font-semibold text-amber-title">
@@ -113,7 +113,7 @@ export function ProfileClient({
           type="button"
           onClick={save}
           disabled={pending}
-          className="mt-1 w-full rounded-full bg-[#BA7517] py-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          className="mt-1 w-full rounded-full bg-[#8a5208] py-3 text-[16px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
         >
           {pending ? t("saving") : saved ? t("checkinSaved") : t("saveCheckin")}
         </button>
@@ -123,21 +123,21 @@ export function ProfileClient({
 
       <SectionLabel>{t("myAccount")}</SectionLabel>
       <div className="mb-3 rounded-2xl border border-border bg-card px-4">
-        <div className="flex items-center justify-between border-b border-mint py-2.5">
-          <span className="text-[13px] text-foreground">{t("plan")}</span>
-          <span className="text-[13px] font-medium text-green-dark">
+        <div className="flex items-center justify-between border-b border-border py-2.5">
+          <span className="text-[15px] text-foreground">{t("plan")}</span>
+          <span className="text-[15px] font-medium text-green-dark">
             {pro ? t("currentPlanPro") : t("currentPlanFree")}
           </span>
         </div>
-        <div className="flex items-center justify-between border-b border-mint py-2.5">
-          <span className="text-[13px] text-foreground">{t("familyCircleSeats")}</span>
-          <span className="text-[13px] font-medium text-green-dark">
+        <div className="flex items-center justify-between border-b border-border py-2.5">
+          <span className="text-[15px] text-foreground">{t("familyCircleSeats")}</span>
+          <span className="text-[15px] font-medium text-green-dark">
             {familySeatsUsed} {t("of")} {familySeats} {t("seats")}
           </span>
         </div>
         <div className="flex items-center justify-between py-2.5">
-          <span className="text-[13px] text-foreground">{t("sessionsLeft")}</span>
-          <span className="text-[13px] font-medium text-green-dark">
+          <span className="text-[15px] text-foreground">{t("sessionsLeft")}</span>
+          <span className="text-[15px] font-medium text-green-dark">
             {pro ? "∞" : `${sessionsRemaining ?? 0} ${t("of")} ${FREE_SESSION_LIMIT}`}
           </span>
         </div>
@@ -145,22 +145,22 @@ export function ProfileClient({
 
       <Link
         href="/billing"
-        className="mb-3 block w-full rounded-xl border-[1.5px] border-primary bg-card py-3 text-center text-[13px] font-medium text-primary transition-colors hover:bg-secondary cursor-pointer"
+        className="mb-3 block w-full rounded-xl border-[1.5px] border-primary bg-card py-3 text-center text-[15px] font-medium text-primary transition-colors hover:bg-secondary cursor-pointer"
       >
         {t("managePlan")}
       </Link>
 
       <div className="mb-3 flex justify-center gap-4">
-        <Link href="/terms" className="text-xs text-green-dark underline">{t("termsOfService")}</Link>
-        <Link href="/privacy" className="text-xs text-green-dark underline">{t("privacyPolicy")}</Link>
-        <Link href="/disclaimer" className="text-xs text-green-dark underline">{t("medicalDisclaimerLink")}</Link>
+        <Link href="/terms" className="text-[13px] text-green-dark underline">{t("termsOfService")}</Link>
+        <Link href="/privacy" className="text-[13px] text-green-dark underline">{t("privacyPolicy")}</Link>
+        <Link href="/disclaimer" className="text-[13px] text-green-dark underline">{t("medicalDisclaimerLink")}</Link>
       </div>
 
       <div className="mb-2.5">
         <LogoutButton />
       </div>
 
-      <p className="text-center text-[11px] text-muted-foreground">{t("profileFooter")}</p>
+      <p className="text-center text-[13px] text-muted-foreground">{t("profileFooter")}</p>
     </div>
   )
 }

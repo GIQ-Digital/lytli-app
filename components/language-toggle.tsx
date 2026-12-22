@@ -28,7 +28,7 @@ export function LanguageToggle({ variant = "pills" }: { variant?: "pills" | "dro
             onClick={() => setLang(l.code)}
             aria-pressed={lang === l.code}
             className={cn(
-              "rounded-full border px-2 py-1 text-[10px] font-medium transition-colors cursor-pointer",
+              "rounded-full border min-h-9 px-3 text-[13px] font-medium transition-colors cursor-pointer",
               lang === l.code
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:bg-secondary",
@@ -50,7 +50,7 @@ export function LanguageToggle({ variant = "pills" }: { variant?: "pills" | "dro
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground cursor-pointer"
+        className="flex items-center gap-1.5 rounded-full border border-border bg-card min-h-10 px-3.5 text-[14px] font-medium text-foreground cursor-pointer"
       >
         <span aria-hidden>{current.flag}</span>
         {current.label}
@@ -73,7 +73,7 @@ export function LanguageToggle({ variant = "pills" }: { variant?: "pills" | "dro
                   setLang(l.code)
                   setOpen(false)
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-popover-foreground hover:bg-secondary cursor-pointer"
+                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[16px] text-popover-foreground hover:bg-secondary cursor-pointer"
               >
                 <span aria-hidden>{l.flag}</span>
                 <span className="flex-1">{l.label}</span>
