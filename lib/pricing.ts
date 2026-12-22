@@ -1,6 +1,7 @@
 export type PriceRegion = "americas" | "brasil" | "international"
+export type BillingInterval = "month" | "year"
 
-export const TRIAL_DAYS = 5
+export const TRIAL_DAYS = 7
 
 const LATAM_COUNTRIES = new Set([
   "AR", "MX", "CO", "CL", "PE", "UY", "EC", "BO", "PY", "VE",
@@ -14,22 +15,22 @@ export function getRegionForCountry(country: string | null | undefined): PriceRe
   return "international"
 }
 
-export const REGION_PRICES: Record<
-  PriceRegion,
-  { flag: string; amount: { en: string; pt: string; es: string } }
-> = {
-  americas: {
-    flag: "🌎",
-    amount: { en: "$4.99/month", pt: "US$4,99/mês", es: "US$4,99/mes" },
-  },
-  brasil: {
-    flag: "🇧🇷",
-    amount: { en: "R$19.90/month", pt: "R$19,90/mês", es: "R$19,90/mes" },
-  },
-  international: {
-    flag: "🌍",
-    amount: { en: "$9.99/month", pt: "US$9,99/mês", es: "US$9,99/mes" },
-  },
+/**
+ * Prices in cents. The yearly ones are charged exactly as written here. The monthly ones are
+ * only displayed: the charge comes from the Stripe price in lib/stripe.ts, so keep both equal.
+ */
+export const REGION_PRICES: Record<PriceRegion, { currency: "usd" | "brl"; month: number; year: number }> = {
+  americas: { currency: "usd", month: 499, year: 4990 },
+  brasil: { currency: "brl", month: 1990, year: 19900 },
+  international: { currency: "usd", month: 999, year: 9990 },
 }
 
-export const REGION_ORDER: PriceRegion[] = ["americas", "brasil", "international"]
+const LOCALES = { en: "en-US", pt: "pt-BR", es: "es-MX" } as const
+
+export function formatPrice(cents: number, currency: string, lang: keyof typeof LOCALES) {
+  const amount = (cents / 100).toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const code = currency.toLowerCase()
+  if (code === "brl") return `R$ ${amount}`
+  if (code === "usd") return lang === "en" ? `$${amount}` : `US$ ${amount}`
+  return `${code.toUpperCase()} ${amount}`
+}

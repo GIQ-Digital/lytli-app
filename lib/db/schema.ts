@@ -195,7 +195,7 @@ export const notificationLog = pgTable("notification_log", {
 export const notificationQueue = pgTable("notification_queue", {
   id: serial("id").primaryKey(),
   userId: text("userId").notNull(),
-  type: text("type").notNull(), // medication | appointment
+  type: text("type").notNull(), // medication | appointment | trial
   dedupeKey: text("dedupeKey").notNull().unique(),
   scheduledAt: timestamp("scheduledAt").notNull(),
   payload: jsonb("payload").notNull(),
@@ -210,7 +210,7 @@ export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(),
   userId: text("userId").notNull().unique(),
   plan: text("plan").notNull().default("free"), // free | pro
-  status: text("status").notNull().default("inactive"), // active | canceled | inactive
+  status: text("status").notNull().default("inactive"), // Stripe status; "trialing" with no stripeSubscriptionId is the sign-up trial
   stripeCustomerId: text("stripeCustomerId"),
   stripeSubscriptionId: text("stripeSubscriptionId"),
   currentPeriodEnd: timestamp("currentPeriodEnd"),

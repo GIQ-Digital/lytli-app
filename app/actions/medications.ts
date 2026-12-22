@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db"
 import { medications, medLogs } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth-helpers"
+import { getActiveUserId } from "@/lib/auth-helpers"
 import { and, eq, gte } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { hasInvalidTimes, normalizeTime, parseTimes } from "@/lib/schedule"
@@ -46,7 +46,7 @@ function cleanTimes(times: string | undefined) {
 export type MedRow = typeof medications.$inferSelect
 
 export async function getMedications(): Promise<MedRow[]> {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   return db
     .select()
     .from(medications)
@@ -61,7 +61,7 @@ export async function addMedication(input: {
   times?: string
   notes?: string
 }) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (!input.name?.trim()) throw new Error("Name required")
   await db.insert(medications).values({
     userId,
@@ -79,7 +79,7 @@ export async function addMedication(input: {
 }
 
 export async function deleteMedication(id: number) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   await db.update(medications).set({ active: false }).where(and(eq(medications.id, id), eq(medications.userId, userId)))
   revalidatePath("/medications")
   revalidatePath("/home")
@@ -90,7 +90,7 @@ export async function updateMedication(
   id: number,
   input: { name: string; dosage?: string; frequency?: string; times?: string; notes?: string },
 ) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (!Number.isInteger(id) || id <= 0) throw new Error("Invalid id")
   if (!input.name?.trim()) throw new Error("Name required")
   await db
@@ -114,7 +114,7 @@ export type DoseStatus = "pending" | "taken" | "missed"
 
 /** Set today's status for one dose. "pending" removes the log row. */
 export async function setDoseStatus(medicationId: number, time: string, status: DoseStatus) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (!["pending", "taken", "missed"].includes(status)) throw new Error("Invalid status")
   if (normalizeTime(time) !== time) throw new Error("Invalid time")
 
@@ -148,7 +148,7 @@ export async function setDoseStatus(medicationId: number, time: string, status: 
 
 /** Toggle a specific dose (medication at a given "HH:mm") as taken for today. */
 export async function toggleDose(medicationId: number, time: string) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (normalizeTime(time) !== time) throw new Error("Invalid time")
   const scheduledFor = `${await userTodayKey(userId)} ${time}`
   const existing = await db
@@ -196,7 +196,7 @@ export type Dose = {
 
 /** Build today's dose list from the user's medications + today's logs. */
 export async function getTodaySchedule(): Promise<Dose[]> {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const meds = await getMedications()
   const day = await userTodayKey(userId)
 

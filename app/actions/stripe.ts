@@ -2,12 +2,12 @@
 
 import { headers } from "next/headers"
 import { stripe, getPriceIdForRegion } from "@/lib/stripe"
-import { getRegionForCountry, TRIAL_DAYS } from "@/lib/pricing"
+import { getRegionForCountry, REGION_PRICES, type BillingInterval, type PriceRegion } from "@/lib/pricing"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { getSession, getUserId } from "@/lib/auth-helpers"
 import { getSubscription } from "@/app/actions/subscription"
-import { isPro, subscriptionPeriodEnd } from "@/lib/subscription"
+import { hasAccess, isSignupTrial, isSubscribed, subscriptionPeriodEnd, trialDaysLeft } from "@/lib/subscription"
 import { revalidatePath } from "next/cache"
 
 /** Region is derived server-side from Vercel's geo header so clients can't pick a cheaper price. */
@@ -16,16 +16,37 @@ export async function getRequestRegion() {
   return { country, region: getRegionForCountry(country) }
 }
 
-/** Start an embedded Checkout session for the Lytli Pro monthly subscription. */
-export async function startProCheckout() {
+async function lineItem(region: PriceRegion, interval: BillingInterval) {
+  const monthlyPriceId = getPriceIdForRegion(region)
+  if (interval === "month") return { price: monthlyPriceId, quantity: 1 }
+
+  // The yearly price is sent inline under the monthly price's product, so it needs no setup in Stripe.
+  const monthly = await stripe.prices.retrieve(monthlyPriceId)
+  return {
+    price_data: {
+      currency: REGION_PRICES[region].currency,
+      product: typeof monthly.product === "string" ? monthly.product : monthly.product.id,
+      unit_amount: REGION_PRICES[region].year,
+      recurring: { interval: "year" as const },
+    },
+    quantity: 1,
+  }
+}
+
+/** Start an embedded Checkout session for the monthly or yearly subscription. */
+export async function startProCheckout(requestedInterval: BillingInterval) {
+  const interval: BillingInterval = requestedInterval === "year" ? "year" : "month"
   const session = await getSession()
   if (!session?.user) throw new Error("Unauthorized")
 
   // A second checkout would leave the user paying for two subscriptions.
-  if (isPro(await getSubscription())) throw new Error("Already subscribed")
+  const current = await getSubscription()
+  if (isSubscribed(current)) throw new Error("Already subscribed")
 
   const { country, region } = await getRequestRegion()
-  const priceId = getPriceIdForRegion(region)
+
+  // Subscribing early keeps the days left in the trial; after it, the card is charged right away.
+  const freeDays = isSignupTrial(current) && hasAccess(current) ? trialDaysLeft(current) : null
 
   const checkout = await stripe.checkout.sessions.create({
     ui_mode: "embedded_page",
@@ -33,9 +54,9 @@ export async function startProCheckout() {
     mode: "subscription",
     customer_email: session.user.email ?? undefined,
     client_reference_id: session.user.id,
-    line_items: [{ price: priceId, quantity: 1 }],
+    line_items: [await lineItem(region, interval)],
     subscription_data: {
-      trial_period_days: TRIAL_DAYS,
+      ...(freeDays ? { trial_period_days: freeDays } : {}),
       metadata: { userId: session.user.id, region },
     },
     metadata: { userId: session.user.id, region, country: country ?? "unknown" },
@@ -90,8 +111,22 @@ export async function confirmProCheckout(sessionId: string) {
       },
     })
 
-  revalidatePath("/billing")
-  revalidatePath("/profile")
-  revalidatePath("/ask")
+  revalidatePath("/", "layout")
   return { ok: true as const }
+}
+
+/** What a subscriber actually pays, read from Stripe because the price can differ from the region they are in now. */
+export async function getSubscribedPrice() {
+  const sub = await getSubscription()
+  if (!isSubscribed(sub) || !sub.stripeSubscriptionId) return null
+  try {
+    const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId)
+    const price = stripeSub.items.data[0]?.price
+    if (!price?.unit_amount || !price.recurring) return null
+    const interval: BillingInterval = price.recurring.interval === "year" ? "year" : "month"
+    return { amount: price.unit_amount, currency: price.currency, interval }
+  } catch (err) {
+    console.log("[billing] Could not read the subscription price:", (err as Error).message)
+    return null
+  }
 }

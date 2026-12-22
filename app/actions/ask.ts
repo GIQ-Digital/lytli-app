@@ -3,25 +3,16 @@
 import { generateText } from "ai"
 import { db } from "@/lib/db"
 import { aiSessions } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth-helpers"
-import { getSubscription } from "@/app/actions/subscription"
-import { isPro, FREE_SESSION_LIMIT } from "@/lib/subscription"
-import { and, desc, eq, gte } from "drizzle-orm"
+import { getActiveUserId } from "@/lib/auth-helpers"
+import { desc, eq } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 
-export type AskResult =
-  | { ok: true; question: string; answer: string; remaining: number | null }
-  | { ok: false; reason: "quota"; remaining: 0 }
+export type AskResult = { question: string; answer: string }
 
 const SYSTEM: Record<string, string> = {
   en: "You are Lytli, a warm, concise wellness companion for family caregivers. You support the CAREGIVER's own wellbeing only — stress, burnout, guilt, sleep, boundaries, respite, and staying organized. You give general, supportive, practical wellness tips in 2-4 short sentences. You NEVER give medical advice about the person being cared for, never diagnose, never suggest medications or dosages. If asked something medical or clinical, gently redirect to a healthcare professional. Be caring and human, not clinical.",
   pt: "Você é a Lytli, uma companhia de bem-estar acolhedora e concisa para cuidadores familiares. Você apoia apenas o bem-estar do PRÓPRIO CUIDADOR — estresse, esgotamento, culpa, sono, limites, descanso e organização. Dê dicas de bem-estar gerais, acolhedoras e práticas em 2 a 4 frases curtas. NUNCA dê orientação médica sobre a pessoa cuidada, nunca diagnostique, nunca sugira medicamentos ou doses. Se perguntarem algo médico ou clínico, redirecione com gentileza a um profissional de saúde. Seja carinhosa e humana, não clínica.",
   es: "Eres Lytli, una compañera de bienestar cálida y concisa para cuidadores familiares. Apoyas solo el bienestar del PROPIO CUIDADOR: estrés, agotamiento, culpa, sueño, límites, descanso y organización. Ofrece consejos de bienestar generales, comprensivos y prácticos en 2 a 4 frases cortas. NUNCA des consejo médico sobre la persona cuidada, nunca diagnostiques, nunca sugieras medicamentos ni dosis. Si preguntan algo médico o clínico, redirige con amabilidad a un profesional de salud. Sé cariñosa y humana, no clínica.",
-}
-
-function startOfMonth() {
-  const d = new Date()
-  return new Date(d.getFullYear(), d.getMonth(), 1)
 }
 
 // Curated, non-clinical caregiver-wellness replies used when the AI Gateway
@@ -64,22 +55,8 @@ function fallbackReply(question: string, lang: keyof typeof SYSTEM): string {
 }
 
 /** How many AI sessions the current user has used this calendar month. */
-export async function getSessionUsage() {
-  const userId = await getUserId()
-  const [sub, rows] = await Promise.all([
-    getSubscription(),
-    db
-      .select({ id: aiSessions.id })
-      .from(aiSessions)
-      .where(and(eq(aiSessions.userId, userId), gte(aiSessions.createdAt, startOfMonth()))),
-  ])
-  const pro = isPro(sub)
-  const used = rows.length
-  return { pro, used, limit: pro ? null : FREE_SESSION_LIMIT, remaining: pro ? null : Math.max(0, FREE_SESSION_LIMIT - used) }
-}
-
 export async function getRecentSessions(limit = 10) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   return db
     .select()
     .from(aiSessions)
@@ -89,14 +66,9 @@ export async function getRecentSessions(limit = 10) {
 }
 
 export async function askLytli(input: { question: string; language?: string }): Promise<AskResult> {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const question = input.question.trim()
   if (!question) throw new Error("Question required")
-
-  const usage = await getSessionUsage()
-  if (!usage.pro && usage.remaining !== null && usage.remaining <= 0) {
-    return { ok: false, reason: "quota", remaining: 0 }
-  }
 
   const lang = (input.language && SYSTEM[input.language] ? input.language : "en") as keyof typeof SYSTEM
 
@@ -118,8 +90,6 @@ export async function askLytli(input: { question: string; language?: string }): 
 
   await db.insert(aiSessions).values({ userId, question, answer })
 
-  const remaining = usage.pro || usage.remaining === null ? null : Math.max(0, usage.remaining - 1)
-
   revalidatePath("/ask")
-  return { ok: true, question, answer, remaining }
+  return { question, answer }
 }

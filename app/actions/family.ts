@@ -5,15 +5,9 @@ import { db } from "@/lib/db"
 import { familyMembers, familyInvites } from "@/lib/db/schema"
 import { and, desc, eq } from "drizzle-orm"
 import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
+import { getActiveUserId, getSession } from "@/lib/auth-helpers"
 import { revalidatePath } from "next/cache"
 import { sendInviteEmail, normalizeLang } from "@/lib/invite-email"
-
-async function getUserId() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error("Unauthorized")
-  return session.user.id
-}
 
 function makeCode() {
   // Unambiguous characters only, since people also type the code by hand.
@@ -22,7 +16,7 @@ function makeCode() {
 }
 
 export async function getFamily() {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const [members, invites] = await Promise.all([
     db.select().from(familyMembers).where(eq(familyMembers.userId, userId)).orderBy(desc(familyMembers.createdAt)),
     db
@@ -45,9 +39,9 @@ async function appOrigin() {
 }
 
 export async function inviteFamily(input: { name: string; email?: string; role?: string; lang?: string }) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const userId = await getActiveUserId()
+  const session = await getSession()
   if (!session?.user) throw new Error("Unauthorized")
-  const userId = session.user.id
   const name = input.name.trim()
   if (!name) throw new Error("Name required")
   const code = makeCode()
@@ -81,13 +75,13 @@ export async function inviteFamily(input: { name: string; email?: string; role?:
 }
 
 export async function cancelInvite(id: number) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   await db.delete(familyInvites).where(and(eq(familyInvites.id, id), eq(familyInvites.userId, userId)))
   revalidatePath("/family")
 }
 
 export async function removeFamilyMember(id: number) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   await db.delete(familyMembers).where(and(eq(familyMembers.id, id), eq(familyMembers.userId, userId)))
   revalidatePath("/family")
 }

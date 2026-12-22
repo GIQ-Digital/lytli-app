@@ -9,13 +9,12 @@ import { LanguageToggle } from "@/components/language-toggle"
 import { SectionLabel } from "@/components/lytli-ui"
 import { SheetModal, Field, inputClass } from "@/components/sheet-modal"
 import { LogoutButton } from "@/components/logout-button"
-import { ProCheckout } from "@/components/pro-checkout"
 import { NotificationsToggle } from "@/components/notifications-toggle"
 import { FamilyUpdatesToggle } from "@/components/family-updates-toggle"
 import { authClient } from "@/lib/auth-client"
 import { cancelSubscriptionAtPeriodEnd } from "@/app/actions/account"
 
-type PlanState = "trial" | "pro" | "free"
+type PlanState = "trial" | "subscribed" | "ended"
 
 export function AccountClient({
   name,
@@ -36,7 +35,6 @@ export function AccountClient({
 }) {
   const { t } = useLanguage()
   const router = useRouter()
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [cancelError, setCancelError] = useState(false)
   const [cancelling, startCancel] = useTransition()
@@ -90,48 +88,32 @@ export function AccountClient({
 
       <SectionLabel>{t("plan")}</SectionLabel>
       <section className="mb-3.5 mt-2 rounded-2xl border border-border bg-card p-4">
-        {plan === "free" ? (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-foreground">{t("freePlanLabel")}</p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground text-pretty">
-                  {t("freePlanHint")}
-                </p>
-              </div>
-            </div>
-            {checkoutOpen ? (
-              <div className="mt-3 rounded-2xl border border-border bg-card p-2">
-                <ProCheckout />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(true)}
-                className="mt-3 flex w-full items-center justify-center rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
-              >
-                {t("upgradeToPro")}
-              </button>
-            )}
-          </>
-        ) : (
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-green-dark">Lytli Pro</p>
-              <p className="mt-1 text-sm font-semibold text-foreground">
-                {plan === "trial" && trialDaysLeft !== null
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-foreground">
+              {plan === "ended"
+                ? t("noSubscription")
+                : plan === "trial" && trialDaysLeft !== null
                   ? trialDaysLeft === 1
                     ? t("trialOneDayLeft")
                     : t("trialDaysLeft").replace("{n}", String(trialDaysLeft))
-                  : t("proActive")}
-              </p>
-              {cancelAtPeriodEnd && <p className="mt-0.5 text-xs text-muted-foreground">{t("willCancel")}</p>}
-            </div>
-            <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-              {plan === "trial" ? t("trialing") : t("proActive")}
-            </span>
+                  : t("subscriptionActive")}
+            </p>
+            {cancelAtPeriodEnd && plan !== "ended" && (
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("willCancel")}</p>
+            )}
           </div>
-        )}
+        </div>
+        <Link
+          href="/billing"
+          className={
+            canCancel
+              ? "mt-3 block text-[13px] font-medium text-primary underline"
+              : "mt-3 flex w-full items-center justify-center rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          }
+        >
+          {canCancel ? t("managePlan") : t("subscribeNow")}
+        </Link>
       </section>
 
         <NotificationsToggle />
@@ -170,7 +152,7 @@ export function AccountClient({
       <div className="flex flex-col gap-3">
         <LogoutButton />
 
-        {plan !== "free" && canCancel && !cancelAtPeriodEnd && (
+        {canCancel && !cancelAtPeriodEnd && (
           <button
             type="button"
             onClick={handleCancel}

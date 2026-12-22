@@ -1,7 +1,9 @@
 import { and, eq, gte, isNull, lt } from "drizzle-orm"
 import { start } from "workflow/api"
 import { db } from "@/lib/db"
-import { appointments, medications, notificationPrefs, notificationQueue } from "@/lib/db/schema"
+import { appointments, medications, notificationPrefs, notificationQueue, subscriptions } from "@/lib/db/schema"
+import { isSignupTrial } from "@/lib/subscription"
+import { findSubscription, userHasAccess } from "@/lib/subscription-store"
 import { parseTimes } from "@/lib/schedule"
 import { localDateKey, resolveTimeZone, zonedTimeToUtc } from "@/lib/timezone"
 import { deliverScheduledNotification } from "@/workflows/scheduled-notification"
@@ -15,6 +17,7 @@ const GRACE_MS = 2 * 60_000
 
 export type MedicationPayload = { medicationId: number; time: string; localDate: string }
 export type AppointmentPayload = { appointmentId: number; startsAt: string }
+export type TrialPayload = { trialEndsAt: string }
 
 type QueueRow = typeof notificationQueue.$inferInsert
 
@@ -76,6 +79,22 @@ async function buildUserReminders(userId: string, now: Date): Promise<QueueRow[]
     })
   }
 
+  // One day before the trial ends, because reminders stop with it.
+  const sub = await findSubscription(userId)
+  if (sub?.currentPeriodEnd && isSignupTrial(sub)) {
+    const noticeAt = sub.currentPeriodEnd.getTime() - DAY_MS
+    if (noticeAt >= from && noticeAt < until) {
+      const payload: TrialPayload = { trialEndsAt: sub.currentPeriodEnd.toISOString() }
+      rows.push({
+        userId,
+        type: "trial",
+        dedupeKey: `trial:${userId}`,
+        scheduledAt: new Date(noticeAt),
+        payload,
+      })
+    }
+  }
+
   return rows
 }
 
@@ -106,8 +125,9 @@ async function startPendingDeliveries(userId: string, now: Date) {
   return started
 }
 
-/** Queues the user's medication and appointment reminders for the next 24 hours. Safe to call repeatedly. */
+/** Queues the user's medication, appointment and trial reminders for the next 24 hours. Safe to call repeatedly. */
 export async function queueUpcomingForUser(userId: string, now = new Date()) {
+  if (!(await userHasAccess(userId))) return { reminders: 0, scheduled: 0 }
   const rows = await buildUserReminders(userId, now)
   if (rows.length > 0) {
     await db.insert(notificationQueue).values(rows).onConflictDoNothing({ target: notificationQueue.dedupeKey })
@@ -117,7 +137,7 @@ export async function queueUpcomingForUser(userId: string, now = new Date()) {
 }
 
 export async function queueUpcomingForAllUsers(now = new Date()) {
-  const [medUsers, apptUsers] = await Promise.all([
+  const [medUsers, apptUsers, trialUsers] = await Promise.all([
     db.selectDistinct({ userId: medications.userId }).from(medications).where(eq(medications.active, true)),
     db
       .selectDistinct({ userId: appointments.userId })
@@ -128,8 +148,12 @@ export async function queueUpcomingForAllUsers(now = new Date()) {
           lt(appointments.startsAt, new Date(now.getTime() + DAY_MS + MAX_APPOINTMENT_LEAD_MS)),
         ),
       ),
+    db
+      .select({ userId: subscriptions.userId })
+      .from(subscriptions)
+      .where(and(eq(subscriptions.status, "trialing"), gte(subscriptions.currentPeriodEnd, now))),
   ])
-  const userIds = [...new Set([...medUsers, ...apptUsers].map((r) => r.userId))]
+  const userIds = [...new Set([...medUsers, ...apptUsers, ...trialUsers].map((r) => r.userId))]
 
   let reminders = 0
   let scheduled = 0

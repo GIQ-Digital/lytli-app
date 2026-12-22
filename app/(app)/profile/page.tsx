@@ -4,20 +4,17 @@ import { getRecipient } from "@/app/actions/care"
 import { getLatestCheckin } from "@/app/actions/wellness"
 import { getFamily } from "@/app/actions/family"
 import { getSubscription } from "@/app/actions/subscription"
-import { isPro, FREE_FAMILY_SEATS, PRO_FAMILY_SEATS } from "@/lib/subscription"
-import { getSessionUsage } from "@/app/actions/ask"
+import { FAMILY_SEATS } from "@/lib/subscription"
 
 export default async function ProfilePage() {
-  const [session, recipient, latest, family, sub, usage] = await Promise.all([
+  const [session, recipient, latest, family, sub] = await Promise.all([
     getSession(),
     getRecipient(),
     getLatestCheckin(),
     getFamily(),
     getSubscription(),
-    getSessionUsage(),
   ])
 
-  const pro = isPro(sub)
   const caregiverName = session?.user?.name?.split(" ")[0] ?? "there"
   const conditions = (recipient?.conditions ?? "")
     .split(",")
@@ -31,9 +28,8 @@ export default async function ProfilePage() {
       recipientAge={recipient?.age ?? null}
       relationship={recipient?.relationship ?? null}
       conditions={conditions}
-      pro={pro}
-      sessionsRemaining={usage.remaining}
-      familySeats={pro ? PRO_FAMILY_SEATS : FREE_FAMILY_SEATS}
+      trialing={sub.status === "trialing"}
+      familySeats={FAMILY_SEATS}
       familySeatsUsed={family.members.length + family.invites.length}
       latest={latest}
     />

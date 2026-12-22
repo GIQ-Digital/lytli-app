@@ -37,6 +37,10 @@ async function updateBySubscription(
 
   if (updated.length > 0) return
 
+  // An unknown subscription can only grant access. If it ended, the user's row belongs to
+  // their sign-up trial or to a newer subscription, and must not be overwritten.
+  if (values.plan !== "pro") return
+
   const userId = sub.metadata?.userId
   if (!userId) {
     console.log("[stripe-webhook] No matching user for subscription", sub.id)
@@ -47,7 +51,7 @@ async function updateBySubscription(
     .insert(subscriptions)
     .values({
       userId,
-      plan: values.plan ?? "free",
+      plan: values.plan,
       status: values.status ?? "inactive",
       ...set,
       stripeSubscriptionId: sub.id,
@@ -107,6 +111,8 @@ export async function POST(request: Request) {
 
   try {
     switch (event.type) {
+      // "created" covers a customer who paid and closed the app before it confirmed the checkout.
+      case "customer.subscription.created":
       case "customer.subscription.updated":
         await handleSubscriptionUpdated(event.data.object)
         break
@@ -125,9 +131,7 @@ export async function POST(request: Request) {
     return new Response("Webhook handler failed", { status: 500 })
   }
 
-  revalidatePath("/billing")
-  revalidatePath("/profile")
-  revalidatePath("/ask")
+  revalidatePath("/", "layout")
 
   return Response.json({ received: true })
 }

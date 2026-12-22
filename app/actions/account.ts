@@ -6,13 +6,13 @@ import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth-helpers"
 import { stripe } from "@/lib/stripe"
-import { isPro } from "@/lib/subscription"
+import { isSubscribed } from "@/lib/subscription"
 
 export async function cancelSubscriptionAtPeriodEnd(): Promise<{ ok: boolean }> {
   const userId = await getUserId()
   const [row] = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
 
-  if (!row || !isPro(row) || !row.stripeSubscriptionId) return { ok: false }
+  if (!row || !isSubscribed(row) || !row.stripeSubscriptionId) return { ok: false }
 
   try {
     const updated = await stripe.subscriptions.update(row.stripeSubscriptionId, {
@@ -27,8 +27,6 @@ export async function cancelSubscriptionAtPeriodEnd(): Promise<{ ok: boolean }> 
     return { ok: false }
   }
 
-  revalidatePath("/account")
-  revalidatePath("/billing")
-  revalidatePath("/profile")
+  revalidatePath("/", "layout")
   return { ok: true }
 }

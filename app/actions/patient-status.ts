@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { and, desc, eq } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { careRecipient, patientStatus } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth-helpers"
+import { getActiveUserId } from "@/lib/auth-helpers"
 import { notifyFamily } from "@/lib/family-notify"
 import type { LocalizedText } from "@/lib/notify"
 
@@ -19,7 +19,7 @@ const STATUS_TEXT: Record<PatientStatusValue, LocalizedText> = {
 }
 
 export async function getPatientStatus(careProfileId: number) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const [row] = await db
     .select({ status: patientStatus.status, updatedAt: patientStatus.updatedAt })
     .from(patientStatus)
@@ -31,7 +31,7 @@ export async function getPatientStatus(careProfileId: number) {
 }
 
 export async function setPatientStatus(careProfileId: number, status: PatientStatusValue) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (!STATUSES.includes(status)) throw new Error("Invalid status")
   if (!Number.isInteger(careProfileId) || careProfileId <= 0) throw new Error("Invalid profile")
 
