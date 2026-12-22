@@ -678,8 +678,41 @@ const dict = {
   installButton: { en: "Install", pt: "Instalar", es: "Instalar" },
   installNotNow: { en: "Not now", pt: "Agora não", es: "Ahora no" },
   installGotIt: { en: "Got it", pt: "Entendi", es: "Entendido" },
-  installIosStep1: { en: "Tap Share in the browser bar", pt: "Toque em Compartilhar na barra do navegador", es: "Toca Compartir en la barra del navegador" },
-  installIosStep2: { en: "Choose Add to Home Screen", pt: "Escolha Adicionar à Tela de Início", es: "Elige Agregar a inicio" },
+  installIosStep1: {
+    en: "Tap Share. If you don't see it, open the menu next to the site address first.",
+    pt: "Toque em Compartilhar. Se não aparecer, abra antes o menu ao lado do endereço do site.",
+    es: "Toca Compartir. Si no aparece, abre antes el menú junto a la dirección del sitio.",
+  },
+  installIosStep2: {
+    en: "Scroll down, choose Add to Home Screen, then tap Add.",
+    pt: "Role para baixo, escolha Adicionar à Tela de Início e toque em Adicionar.",
+    es: "Desplázate hacia abajo, elige Agregar a inicio y toca Agregar.",
+  },
+  installIosSignIn: {
+    en: "The first time you open it from the icon, you may need to sign in again.",
+    pt: "Na primeira vez que abrir pelo ícone, talvez seja preciso entrar de novo.",
+    es: "La primera vez que lo abras desde el ícono, quizá debas iniciar sesión de nuevo.",
+  },
+  installAndroidStep1: {
+    en: "Open the browser menu.",
+    pt: "Abra o menu do navegador.",
+    es: "Abre el menú del navegador.",
+  },
+  installAndroidStep2: {
+    en: "Choose Install app or Add to Home screen.",
+    pt: "Escolha Instalar app ou Adicionar à tela inicial.",
+    es: "Elige Instalar app o Agregar a la pantalla principal.",
+  },
+  installOpenSafari: {
+    en: "Open app.lytli.com in Safari to install it.",
+    pt: "Abra app.lytli.com no Safari para instalar.",
+    es: "Abre app.lytli.com en Safari para instalarlo.",
+  },
+  installOpenChrome: {
+    en: "Open app.lytli.com in Chrome to install it.",
+    pt: "Abra app.lytli.com no Chrome para instalar.",
+    es: "Abre app.lytli.com en Chrome para instalarlo.",
+  },
   // Account screen
   openAccount: { en: "Open my account", pt: "Abrir minha conta", es: "Abrir mi cuenta" },
   freePlanLabel: { en: "Free plan", pt: "Plano gratuito", es: "Plan gratuito" },

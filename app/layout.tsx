@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { headers } from "next/headers"
 import { LanguageProvider } from "@/components/language-provider"
 import { ServiceWorkerRegister } from "@/components/service-worker-register"
+import { CAPTURE_INSTALL_SCRIPT } from "@/lib/install"
 import { resolveRequestLang } from "@/lib/request-lang"
 import "./globals.css"
 
@@ -57,6 +58,9 @@ export default async function RootLayout({
 
   return (
     <html lang={lang} className="bg-background">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALL_SCRIPT }} />
+      </head>
       <body className="antialiased bg-background">
         <LanguageProvider initialLang={lang}>
           <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-background">
