@@ -10,13 +10,11 @@ import { LanguageToggle } from "@/components/language-toggle"
 import { primaryButtonClass } from "@/components/lytli-ui"
 import { ProCheckout } from "@/components/pro-checkout"
 import { cancelSubscriptionAtPeriodEnd } from "@/app/actions/account"
-import { formatPrice, REGION_PRICES, type BillingInterval, type PriceRegion } from "@/lib/pricing"
+import { formatPrice, type BillingInterval, type PlanPrice } from "@/lib/pricing"
 import { cn } from "@/lib/utils"
 
-type SubscribedPrice = { amount: number; currency: string; interval: BillingInterval }
-
 export function BillingClient({
-  region,
+  plans,
   subscribed,
   price,
   trialDaysLeft,
@@ -24,9 +22,9 @@ export function BillingClient({
   cancelAtPeriodEnd,
   currentPeriodEnd,
 }: {
-  region: PriceRegion
+  plans: PlanPrice[]
   subscribed: boolean
-  price: SubscribedPrice | null
+  price: PlanPrice | null
   trialDaysLeft: number | null
   status: string
   cancelAtPeriodEnd: boolean
@@ -34,7 +32,9 @@ export function BillingClient({
 }) {
   const { t, lang } = useLanguage()
   const router = useRouter()
-  const [interval, selectInterval] = useState<BillingInterval>("month")
+  const [interval, selectInterval] = useState<BillingInterval>(
+    plans.some((plan) => plan.interval === "month") ? "month" : "year",
+  )
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [cancelError, setCancelError] = useState(false)
@@ -45,8 +45,12 @@ export function BillingClient({
   const trialEnded = locked && isTrialing
 
   const perks = [t("perkReminders"), t("perkAi"), t("perkSeats")]
-  const regionPrices = REGION_PRICES[region]
-  const yearlySaving = Math.round((1 - regionPrices.year / (regionPrices.month * 12)) * 100)
+  const monthly = plans.find((plan) => plan.interval === "month")
+  const yearly = plans.find((plan) => plan.interval === "year")
+  const yearlySaving =
+    monthly && yearly && monthly.currency === yearly.currency
+      ? Math.round((1 - yearly.amount / (monthly.amount * 12)) * 100)
+      : 0
 
   const periodEnd = currentPeriodEnd
     ? new Date(currentPeriodEnd).toLocaleDateString(
@@ -135,7 +139,7 @@ export function BillingClient({
           </p>
 
           <div role="radiogroup" aria-labelledby="pricing-title" className="mt-4 flex flex-col gap-3">
-            {(["year", "month"] as const).map((option) => {
+            {plans.map(({ interval: option, amount, currency }) => {
               const selected = option === interval
               return (
                 <button
@@ -154,7 +158,7 @@ export function BillingClient({
                       {t(option === "year" ? "planYearly" : "planMonthly")}
                     </span>
                     <span className="mt-0.5 block text-[15px] font-medium text-foreground">
-                      {formatPrice(regionPrices[option], regionPrices.currency, lang)}
+                      {formatPrice(amount, currency, lang)}
                       {t(option === "year" ? "perYear" : "perMonth")}
                     </span>
                   </span>
@@ -175,7 +179,13 @@ export function BillingClient({
       )}
 
       <div className="mt-5">
-        {!subscribed && !checkoutOpen && (
+        {!subscribed && plans.length === 0 && (
+          <p role="alert" className="text-center text-[15px] text-destructive">
+            {t("plansUnavailable")}
+          </p>
+        )}
+
+        {!subscribed && plans.length > 0 && !checkoutOpen && (
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}

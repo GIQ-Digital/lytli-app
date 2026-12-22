@@ -1,17 +1,17 @@
 import { getSubscription } from "@/app/actions/subscription"
-import { getRequestRegion, getSubscribedPrice } from "@/app/actions/stripe"
+import { getPlanPrices, getSubscribedPrice } from "@/app/actions/stripe"
 import { BillingClient } from "@/components/billing-client"
 import { hasAccess, isSubscribed, trialDaysLeft } from "@/lib/subscription"
 
 export default async function BillingPage() {
-  const [subscription, { region }, price] = await Promise.all([
+  const [subscription, plans, price] = await Promise.all([
     getSubscription(),
-    getRequestRegion(),
+    getPlanPrices(),
     getSubscribedPrice(),
   ])
   return (
     <BillingClient
-      region={region}
+      plans={plans}
       subscribed={isSubscribed(subscription)}
       price={price}
       // Null once the trial is over, which locks the app.

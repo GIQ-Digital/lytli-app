@@ -15,15 +15,8 @@ export function getRegionForCountry(country: string | null | undefined): PriceRe
   return "international"
 }
 
-/**
- * Prices in cents. The yearly ones are charged exactly as written here. The monthly ones are
- * only displayed: the charge comes from the Stripe price in lib/stripe.ts, so keep both equal.
- */
-export const REGION_PRICES: Record<PriceRegion, { currency: "usd" | "brl"; month: number; year: number }> = {
-  americas: { currency: "usd", month: 499, year: 4990 },
-  brasil: { currency: "brl", month: 1990, year: 19900 },
-  international: { currency: "usd", month: 999, year: 9990 },
-}
+/** A price as configured in Stripe, in cents. */
+export type PlanPrice = { interval: BillingInterval; amount: number; currency: string }
 
 const LOCALES = { en: "en-US", pt: "pt-BR", es: "es-MX" } as const
 

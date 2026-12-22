@@ -696,6 +696,11 @@ const dict = {
     pt: "Assine agora e pague só quando o teste terminar. Se cancelar antes, você não será cobrado.",
     es: "Suscríbete ahora y paga solo cuando termine la prueba. Si cancelas antes, no se te cobrará.",
   },
+  plansUnavailable: {
+    en: "We couldn't load the plans. Please try again in a moment.",
+    pt: "Não foi possível carregar os planos. Tente de novo daqui a pouco.",
+    es: "No pudimos cargar los planes. Inténtalo de nuevo en un momento.",
+  },
   perkReminders: {
     en: "Medication and appointment reminders",
     pt: "Lembretes de remédios e consultas",

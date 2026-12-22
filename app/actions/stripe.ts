@@ -1,8 +1,8 @@
 "use server"
 
 import { headers } from "next/headers"
-import { stripe, getPriceIdForRegion } from "@/lib/stripe"
-import { getRegionForCountry, REGION_PRICES, type BillingInterval, type PriceRegion } from "@/lib/pricing"
+import { stripe, getPriceId } from "@/lib/stripe"
+import { getRegionForCountry, type BillingInterval, type PlanPrice } from "@/lib/pricing"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { getSession, getUserId } from "@/lib/auth-helpers"
@@ -16,21 +16,27 @@ export async function getRequestRegion() {
   return { country, region: getRegionForCountry(country) }
 }
 
-async function lineItem(region: PriceRegion, interval: BillingInterval) {
-  const monthlyPriceId = getPriceIdForRegion(region)
-  if (interval === "month") return { price: monthlyPriceId, quantity: 1 }
-
-  // The yearly price is sent inline under the monthly price's product, so it needs no setup in Stripe.
-  const monthly = await stripe.prices.retrieve(monthlyPriceId)
-  return {
-    price_data: {
-      currency: REGION_PRICES[region].currency,
-      product: typeof monthly.product === "string" ? monthly.product : monthly.product.id,
-      unit_amount: REGION_PRICES[region].year,
-      recurring: { interval: "year" as const },
-    },
-    quantity: 1,
-  }
+/** The plans on sale in the user's region, with the amounts read from Stripe so the screen always shows what is charged. */
+export async function getPlanPrices(): Promise<PlanPrice[]> {
+  const { region } = await getRequestRegion()
+  const plans = await Promise.all(
+    (["year", "month"] as const).map(async (interval) => {
+      const id = getPriceId(region, interval)
+      if (!id) return null
+      try {
+        const price = await stripe.prices.retrieve(id)
+        if (!price.active || price.unit_amount === null || price.recurring?.interval !== interval) {
+          console.error("[billing] Stripe price is not usable for this plan:", id, interval)
+          return null
+        }
+        return { interval, amount: price.unit_amount, currency: price.currency }
+      } catch (err) {
+        console.error("[billing] Could not read the Stripe price:", id, (err as Error).message)
+        return null
+      }
+    }),
+  )
+  return plans.filter((plan) => plan !== null)
 }
 
 /** Start an embedded Checkout session for the monthly or yearly subscription. */
@@ -44,6 +50,8 @@ export async function startProCheckout(requestedInterval: BillingInterval) {
   if (isSubscribed(current)) throw new Error("Already subscribed")
 
   const { country, region } = await getRequestRegion()
+  const priceId = getPriceId(region, interval)
+  if (!priceId) throw new Error("Plan not available")
 
   // Subscribing early keeps the days left in the trial; after it, the card is charged right away.
   const freeDays = isSignupTrial(current) && hasAccess(current) ? trialDaysLeft(current) : null
@@ -54,7 +62,7 @@ export async function startProCheckout(requestedInterval: BillingInterval) {
     mode: "subscription",
     customer_email: session.user.email ?? undefined,
     client_reference_id: session.user.id,
-    line_items: [await lineItem(region, interval)],
+    line_items: [{ price: priceId, quantity: 1 }],
     subscription_data: {
       ...(freeDays ? { trial_period_days: freeDays } : {}),
       metadata: { userId: session.user.id, region },
@@ -116,7 +124,7 @@ export async function confirmProCheckout(sessionId: string) {
 }
 
 /** What a subscriber actually pays, read from Stripe because the price can differ from the region they are in now. */
-export async function getSubscribedPrice() {
+export async function getSubscribedPrice(): Promise<PlanPrice | null> {
   const sub = await getSubscription()
   if (!isSubscribed(sub) || !sub.stripeSubscriptionId) return null
   try {
