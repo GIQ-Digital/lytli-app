@@ -105,6 +105,36 @@ export const auth = betterAuth({
         },
       }
     : {}),
+  account: {
+    accountLinking: {
+      // Email + password sign-ups are never verified, so by default Better Auth refuses
+      // Google for anyone who already has a password account. Google proves who owns the
+      // email, so linking is allowed; the hook below keeps it safe.
+      requireLocalEmailVerified: false,
+    },
+  },
+  databaseHooks: {
+    account: {
+      create: {
+        // Before Google is linked to an account whose email was never verified, drop its
+        // password and open sessions. Otherwise someone who registered another person's
+        // email first would keep access to it. The magic link flow does the same.
+        before: async (account, ctx) => {
+          if (account.providerId !== "google" || !ctx) return
+          const { internalAdapter } = ctx.context
+          const user = await internalAdapter.findUserById(account.userId)
+          if (!user || user.emailVerified) return
+          const accounts = await internalAdapter.findAccounts(user.id)
+          for (const existing of accounts) {
+            if (existing.providerId === "credential") await internalAdapter.deleteAccount(existing.id)
+          }
+          await internalAdapter.deleteUserSessions(user.id)
+        },
+      },
+    },
+  },
+  // Failed sign-ins return to our login screen, which explains what happened.
+  onAPIError: { errorURL: "/login" },
   plugins: [
     magicLink({
       sendMagicLink: async ({ email, url }, ctx) => {

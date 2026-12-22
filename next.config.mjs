@@ -5,6 +5,18 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Google sign-in only works on app.lytli.com, so pages opened on the Vercel address go
+  // there. API and workflow routes stay put: cron jobs and webhooks don't follow redirects.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|_next/|\\.well-known/|.*\\.).*)",
+        has: [{ type: "host", value: "lytli.vercel.app" }],
+        destination: "https://app.lytli.com/:path",
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [
       {

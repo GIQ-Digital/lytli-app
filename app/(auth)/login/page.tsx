@@ -4,7 +4,7 @@ import { getCurrentUser, getPrimaryRecipient } from "@/lib/auth-helpers"
 import { LoginForm } from "@/components/login-form"
 import { inviteAcceptPath } from "@/lib/invite"
 
-type SearchParams = Promise<{ invite?: string | string[] }>
+type SearchParams = Promise<{ invite?: string | string[]; error?: string | string[] }>
 
 function readInvite(value: string | string[] | undefined) {
   const code = (Array.isArray(value) ? value[0] : value)?.trim().toUpperCase()
@@ -25,12 +25,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
-  const invite = readInvite((await searchParams).invite)
+  const { invite: inviteParam, error } = await searchParams
+  const invite = readInvite(inviteParam)
   const user = await getCurrentUser()
   if (user) {
     if (invite) redirect(inviteAcceptPath(invite))
     const recipient = await getPrimaryRecipient(user.id)
     redirect(recipient ? "/home" : "/onboarding")
   }
-  return <LoginForm invite={invite} />
+  return <LoginForm invite={invite} authError={Array.isArray(error) ? error[0] : error} />
 }

@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageToggle } from "@/components/language-toggle"
 import { LytliLogo } from "@/components/lytli-logo"
 import { authClient } from "@/lib/auth-client"
+import type { TKey } from "@/lib/i18n"
 import { INVITE_COOKIE, inviteAcceptPath } from "@/lib/invite"
 
 const DEFAULT_CALLBACK_URL = "/home"
@@ -53,7 +54,7 @@ function rememberInvite(code: string | null) {
   document.cookie = `${INVITE_COOKIE}=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`
 }
 
-export function LoginForm({ invite = null }: { invite?: string | null }) {
+export function LoginForm({ invite = null, authError = null }: { invite?: string | null; authError?: string | null }) {
   const { t } = useLanguage()
   const CALLBACK_URL = invite ? inviteAcceptPath(invite) : DEFAULT_CALLBACK_URL
   const [mode, setMode] = useState<"password" | "magic">("password")
@@ -63,7 +64,19 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<TKey | null>(
+    authError ? (authError === "access_denied" ? "googleCancelled" : "googleReturnError") : null,
+  )
+
+  // Coming back from Google with the browser's Back button restores the page as it was
+  // left, with the Google button still disabled.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) setGoogleLoading(false)
+    }
+    window.addEventListener("pageshow", reset)
+    return () => window.removeEventListener("pageshow", reset)
+  }, [])
 
   const legal = t("loginLegal")
   const [beforeTerms, rest] = legal.split("{terms}")
@@ -76,11 +89,12 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: CALLBACK_URL,
+      errorCallbackURL: invite ? `/login?invite=${encodeURIComponent(invite)}` : "/login",
     })
     if (error) {
       console.log("[v0] Google sign-in failed:", error.message)
       setGoogleLoading(false)
-      setError(t("googleAuthError"))
+      setError("googleAuthError")
     }
   }
 
@@ -104,7 +118,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
         })
     if (error) {
       setLoading(false)
-      setError(t("passwordAuthError"))
+      setError("passwordAuthError")
       return
     }
     window.location.href = CALLBACK_URL
@@ -121,7 +135,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
     })
     setLoading(false)
     if (error) {
-      setError(t("magicError"))
+      setError("magicError")
       return
     }
     setSent(true)
@@ -174,7 +188,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
                 placeholder={t("emailPlaceholder")}
                 className={`mb-3 ${inputClass}`}
               />
-              {error && <p className="mb-3 text-xs text-destructive">{error}</p>}
+              {error && <p className="mb-3 text-xs text-destructive">{t(error)}</p>}
               <button type="submit" disabled={loading || !email} className={primaryButtonClass}>
                 {loading ? t("sending") : t("sendMagicLink")}
               </button>
@@ -198,6 +212,12 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
               <GoogleIcon />
               {googleLoading ? t("signingIn") : t("continueGoogle")}
             </button>
+
+            {error && error !== "passwordAuthError" && (
+              <p role="alert" className="mt-3 text-center text-xs text-destructive">
+                {t(error)}
+              </p>
+            )}
 
             <Divider label={t("authOr")} />
 
@@ -229,7 +249,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
                 placeholder={t("passwordPlaceholder")}
                 className={`mb-3 ${inputClass}`}
               />
-              {error && <p className="mb-3 text-xs text-destructive">{error}</p>}
+              {error === "passwordAuthError" && <p className="mb-3 text-xs text-destructive">{t(error)}</p>}
               <button
                 type="submit"
                 disabled={loading || !email || password.length < 8}
