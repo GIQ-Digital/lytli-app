@@ -22,7 +22,6 @@ export async function getPlanPrices(): Promise<PlanPrice[]> {
   const plans = await Promise.all(
     (["year", "month"] as const).map(async (interval) => {
       const id = getPriceId(region, interval)
-      if (!id) return null
       try {
         const price = await stripe.prices.retrieve(id)
         if (!price.active || price.unit_amount === null || price.recurring?.interval !== interval) {
@@ -51,7 +50,6 @@ export async function startProCheckout(requestedInterval: BillingInterval) {
 
   const { country, region } = await getRequestRegion()
   const priceId = getPriceId(region, interval)
-  if (!priceId) throw new Error("Plan not available")
 
   // Subscribing early keeps the days left in the trial; after it, the card is charged right away.
   const freeDays = isSignupTrial(current) && hasAccess(current) ? trialDaysLeft(current) : null
