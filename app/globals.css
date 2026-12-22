@@ -103,8 +103,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
+  }
+}
+
+/* iOS zooms the whole page into any field smaller than 16px, which pushes the bottom bar
+   off screen. Kept outside the layers so it wins over text-size utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

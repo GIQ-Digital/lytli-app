@@ -26,7 +26,7 @@ export function FamilyUpdatesToggle({ initialEnabled }: { initialEnabled: boolea
   }
 
   return (
-    <div className="border-t border-mint pt-3">
+    <div className="mb-3.5 rounded-2xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div id="family-updates-label" className="text-[13px] font-medium text-foreground">
@@ -48,7 +48,7 @@ export function FamilyUpdatesToggle({ initialEnabled }: { initialEnabled: boolea
         >
           <span
             className={cn(
-              "absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform",
+              "absolute left-0 top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform",
               enabled ? "translate-x-[22px]" : "translate-x-0.5",
             )}
           />

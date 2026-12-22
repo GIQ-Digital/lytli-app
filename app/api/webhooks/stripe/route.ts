@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { stripe, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
+import { subscriptionPeriodEnd } from "@/lib/subscription"
 
 // Stripe signs the raw body, so this must run on Node and never be cached.
 export const runtime = "nodejs"
@@ -17,7 +18,7 @@ function idOf(value: string | { id: string } | null | undefined) {
 }
 
 function periodEndOf(sub: Stripe.Subscription) {
-  const end = sub.trial_end ?? sub.items?.data?.[0]?.current_period_end ?? null
+  const end = subscriptionPeriodEnd(sub)
   return end ? new Date(end * 1000) : null
 }
 

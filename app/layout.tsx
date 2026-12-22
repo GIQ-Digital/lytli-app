@@ -1,7 +1,9 @@
 import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
+import { headers } from "next/headers"
 import { LanguageProvider } from "@/components/language-provider"
 import { ServiceWorkerRegister } from "@/components/service-worker-register"
+import { resolveRequestLang } from "@/lib/request-lang"
 import "./globals.css"
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -46,16 +48,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const lang = resolveRequestLang(await headers())
+
   return (
-    <html lang="en" className="bg-background">
+    <html lang={lang} className="bg-background">
       <body className="antialiased bg-background">
-        <LanguageProvider>
-          <div className="mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-background">
+        <LanguageProvider initialLang={lang}>
+          <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-background">
             {children}
           </div>
         </LanguageProvider>

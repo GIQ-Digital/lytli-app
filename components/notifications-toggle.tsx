@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Bell, Loader2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { disablePushOnThisDevice } from "@/lib/push-client"
 
 type Status = "loading" | "enabled" | "disabled" | "unsupported" | "blocked"
 
@@ -56,16 +57,7 @@ export function NotificationsToggle() {
   }
 
   async function disable() {
-    const reg = await navigator.serviceWorker.ready
-    const sub = await reg.pushManager.getSubscription()
-    if (sub) {
-      await fetch("/api/notifications/subscribe", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ endpoint: sub.endpoint }),
-      })
-      await sub.unsubscribe()
-    }
+    await disablePushOnThisDevice()
     setStatus("disabled")
   }
 

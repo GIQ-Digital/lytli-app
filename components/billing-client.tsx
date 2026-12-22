@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
+import { useTimeZone } from "@/components/time-zone-provider"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ProCheckout } from "@/components/pro-checkout"
-import { cancelPro } from "@/app/actions/subscription"
+import { cancelSubscriptionAtPeriodEnd } from "@/app/actions/account"
 import { REGION_ORDER, REGION_PRICES, type PriceRegion } from "@/lib/pricing"
+import { isPro as hasProAccess } from "@/lib/subscription"
 import { cn } from "@/lib/utils"
 
 type Sub = {
@@ -29,21 +31,25 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
   const router = useRouter()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const [cancelError, setCancelError] = useState(false)
+  const timeZone = useTimeZone()
 
   const isTrialing = subscription.plan === "pro" && subscription.status === "trialing"
-  const isPro = subscription.plan === "pro" && (subscription.status === "active" || isTrialing)
+  const isPro = hasProAccess({ plan: subscription.plan, status: subscription.status ?? "" })
 
   const periodEnd = subscription.currentPeriodEnd
     ? new Date(subscription.currentPeriodEnd).toLocaleDateString(
         lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US",
-        { day: "numeric", month: "short", year: "numeric" },
+        { day: "numeric", month: "short", year: "numeric", timeZone },
       )
     : null
 
   function handleCancel() {
     if (!confirm(t("cancelConfirm"))) return
+    setCancelError(false)
     startTransition(async () => {
-      await cancelPro()
+      const res = await cancelSubscriptionAtPeriodEnd()
+      if (!res.ok) setCancelError(true)
       router.refresh()
     })
   }
@@ -52,7 +58,9 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
     ? t("willCancel")
     : isTrialing
       ? t("trialing")
-      : t("proActive")
+      : subscription.status === "past_due"
+        ? t("paymentPending")
+        : t("proActive")
 
   const periodLabel = subscription.cancelAtPeriodEnd
     ? t("willCancel")
@@ -176,6 +184,11 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("cancelSubscription")}
           </button>
+        )}
+        {cancelError && (
+          <p role="alert" className="mt-2 text-center text-xs text-destructive">
+            {t("cancelFailed")}
+          </p>
         )}
       </div>
     </div>

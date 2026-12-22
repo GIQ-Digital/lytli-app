@@ -133,7 +133,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-card px-6 pb-10 pt-14">
+    <div className="flex min-h-dvh flex-col items-center bg-card px-6 pb-10 pt-14">
       <div className="mb-8 flex w-full justify-end">
         <LanguageToggle variant="dropdown" />
       </div>

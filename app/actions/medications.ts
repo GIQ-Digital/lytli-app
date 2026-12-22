@@ -5,7 +5,9 @@ import { medications, medLogs } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth-helpers"
 import { and, eq, gte } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
-import { parseTimes, todayKey } from "@/lib/schedule"
+import { hasInvalidTimes, normalizeTime, parseTimes } from "@/lib/schedule"
+import { localDateKey } from "@/lib/timezone"
+import { getUserTimeZone } from "@/lib/user-time-zone"
 import { after } from "next/server"
 import { notifyFamily } from "@/lib/family-notify"
 import { queueUpcomingForUser } from "@/lib/notification-queue"
@@ -28,6 +30,17 @@ function notifyFamilyOfDose(userId: string, medName: string, status: "taken" | "
           },
     ),
   )
+}
+
+/** Today's date where the user lives, not on the server. */
+async function userTodayKey(userId: string) {
+  return localDateKey(new Date(), await getUserTimeZone(userId))
+}
+
+function cleanTimes(times: string | undefined) {
+  if (!times?.trim()) return null
+  if (hasInvalidTimes(times)) throw new Error("Invalid time")
+  return parseTimes(times).join(",") || null
 }
 
 export type MedRow = typeof medications.$inferSelect
@@ -55,7 +68,7 @@ export async function addMedication(input: {
     name: input.name.trim(),
     dosage: input.dosage?.trim() || null,
     frequency: input.frequency?.trim() || null,
-    times: input.times?.trim() || null,
+    times: cleanTimes(input.times),
     notes: input.notes?.trim() || null,
   })
   after(() => queueUpcomingForUser(userId).catch((err) => console.error("[medications] Queue failed:", err)))
@@ -86,7 +99,7 @@ export async function updateMedication(
       name: input.name.trim().slice(0, 120),
       dosage: input.dosage?.trim().slice(0, 60) || null,
       frequency: input.frequency?.trim().slice(0, 60) || null,
-      times: input.times?.trim().slice(0, 200) || null,
+      times: cleanTimes(input.times),
       notes: input.notes?.trim().slice(0, 500) || null,
     })
     .where(and(eq(medications.id, id), eq(medications.userId, userId)))
@@ -103,7 +116,7 @@ export type DoseStatus = "pending" | "taken" | "missed"
 export async function setDoseStatus(medicationId: number, time: string, status: DoseStatus) {
   const userId = await getUserId()
   if (!["pending", "taken", "missed"].includes(status)) throw new Error("Invalid status")
-  if (!/^\d{1,2}:\d{2}$/.test(time)) throw new Error("Invalid time")
+  if (normalizeTime(time) !== time) throw new Error("Invalid time")
 
   const [med] = await db
     .select({ id: medications.id, name: medications.name })
@@ -112,7 +125,7 @@ export async function setDoseStatus(medicationId: number, time: string, status: 
     .limit(1)
   if (!med) throw new Error("Not found")
 
-  const scheduledFor = `${todayKey()} ${time}`
+  const scheduledFor = `${await userTodayKey(userId)} ${time}`
   const match = and(
     eq(medLogs.userId, userId),
     eq(medLogs.medicationId, medicationId),
@@ -136,7 +149,8 @@ export async function setDoseStatus(medicationId: number, time: string, status: 
 /** Toggle a specific dose (medication at a given "HH:mm") as taken for today. */
 export async function toggleDose(medicationId: number, time: string) {
   const userId = await getUserId()
-  const scheduledFor = `${todayKey()} ${time}`
+  if (normalizeTime(time) !== time) throw new Error("Invalid time")
+  const scheduledFor = `${await userTodayKey(userId)} ${time}`
   const existing = await db
     .select()
     .from(medLogs)
@@ -184,7 +198,7 @@ export type Dose = {
 export async function getTodaySchedule(): Promise<Dose[]> {
   const userId = await getUserId()
   const meds = await getMedications()
-  const day = todayKey()
+  const day = await userTodayKey(userId)
 
   const logs = await db
     .select()
@@ -214,11 +228,4 @@ export async function getTodaySchedule(): Promise<Dose[]> {
   }
   doses.sort((a, b) => a.time.localeCompare(b.time))
   return doses
-}
-
-export async function getTodayAdherence(): Promise<number> {
-  const doses = await getTodaySchedule()
-  if (doses.length === 0) return 100
-  const taken = doses.filter((d) => d.taken).length
-  return Math.round((taken / doses.length) * 100)
 }

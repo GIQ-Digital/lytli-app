@@ -2,7 +2,9 @@ import { betterAuth } from "better-auth"
 import { magicLink } from "better-auth/plugins"
 import { createAuthMiddleware } from "better-auth/api"
 import { pool } from "@/lib/db"
-import { resolveEmailLang, sendWelcomeEmail } from "@/lib/welcome-email"
+import type { Lang } from "@/lib/i18n"
+import { resolveRequestLang } from "@/lib/request-lang"
+import { sendWelcomeEmail } from "@/lib/welcome-email"
 
 // Production must use the exact host registered in Google Cloud Console, otherwise
 // the OAuth state cookie and the callback land on different domains and the
@@ -18,45 +20,65 @@ const baseURL =
       ? `https://${process.env.VERCEL_URL}`
       : process.env.V0_RUNTIME_URL)
 
-async function deliverMagicLink({ email, url }: { email: string; url: string }) {
-  // In production, send a real email. If a Resend API key is configured we use
-  // it; otherwise we log the link so the flow is testable in preview/dev.
+const MAGIC_LINK_COPY = {
+  pt: {
+    subject: "Seu link de acesso ao Lytli",
+    body: "Toque no botão abaixo para entrar. O link expira em 5 minutos.",
+    cta: "Entrar no Lytli",
+    ignore: "Se você não solicitou este acesso, ignore este e-mail.",
+  },
+  en: {
+    subject: "Your Lytli sign-in link",
+    body: "Tap the button below to sign in. The link expires in 5 minutes.",
+    cta: "Sign in to Lytli",
+    ignore: "If you didn't request this, you can ignore this email.",
+  },
+  es: {
+    subject: "Tu enlace de acceso a Lytli",
+    body: "Toca el botón para entrar. El enlace caduca en 5 minutos.",
+    cta: "Entrar en Lytli",
+    ignore: "Si no solicitaste este acceso, ignora este correo.",
+  },
+}
+
+/** Throws when the email can't be sent, so the login screen shows an error instead of "check your email". */
+async function deliverMagicLink({ email, url, lang }: { email: string; url: string; lang: Lang }) {
   const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.MAGIC_LINK_FROM ?? "Lytli <onboarding@resend.dev>"
+  const from = process.env.MAGIC_LINK_FROM ?? "Lytli <noreply@lytli.com>"
 
   if (!apiKey) {
-    console.log(`[v0] Magic link for ${email}: ${url}`)
+    // The link signs its holder in, so it must never reach production logs.
+    if (isProductionDeploy) throw new Error("RESEND_API_KEY is not set; magic link was not sent")
+    console.log(`[auth] Magic link for ${email}: ${url}`)
     return
   }
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: email,
-        subject: "Seu link de acesso ao Lytli",
-        html: `
-          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-            <h2 style="color:#e07a5f;">Lytli</h2>
-            <p>Toque no botão abaixo para entrar. O link expira em 5 minutos.</p>
-            <p style="margin: 24px 0;">
-              <a href="${url}" style="background:#e07a5f;color:#fff;padding:12px 20px;border-radius:9999px;text-decoration:none;">Entrar no Lytli</a>
-            </p>
-            <p style="color:#666;font-size:13px;">Se você não solicitou este acesso, ignore este e-mail.</p>
-          </div>
-        `,
-      }),
-    })
-    if (!res.ok) {
-      console.log(`[v0] Resend failed (${res.status}). Magic link for ${email}: ${url}`)
-    }
-  } catch (err) {
-    console.log(`[v0] Resend error, magic link for ${email}: ${url}`, err)
+  const c = MAGIC_LINK_COPY[lang]
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: email,
+      subject: c.subject,
+      html: `
+        <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+          <h2 style="color:#e07a5f;">Lytli</h2>
+          <p>${c.body}</p>
+          <p style="margin: 24px 0;">
+            <a href="${url}" style="background:#e07a5f;color:#fff;padding:12px 20px;border-radius:9999px;text-decoration:none;">${c.cta}</a>
+          </p>
+          <p style="color:#666;font-size:13px;">${c.ignore}</p>
+        </div>
+      `,
+    }),
+  })
+  if (!res.ok) {
+    console.error(`[auth] Resend rejected the magic link email (${res.status}):`, await res.text())
+    throw new Error("Magic link email was not sent")
   }
 }
 
@@ -85,8 +107,8 @@ export const auth = betterAuth({
     : {}),
   plugins: [
     magicLink({
-      sendMagicLink: async ({ email, url }) => {
-        await deliverMagicLink({ email, url })
+      sendMagicLink: async ({ email, url }, ctx) => {
+        await deliverMagicLink({ email, url, lang: resolveRequestLang(ctx?.headers) })
       },
     }),
   ],
@@ -113,7 +135,7 @@ export const auth = betterAuth({
       if (ctx.path !== "/sign-up/email") return
       const user = ctx.context.newSession?.user
       if (!user?.email) return
-      await sendWelcomeEmail({ to: user.email, lang: resolveEmailLang(ctx.headers) })
+      await sendWelcomeEmail({ to: user.email, lang: resolveRequestLang(ctx.headers) })
     }),
   },
   session: {

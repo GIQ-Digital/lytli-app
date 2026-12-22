@@ -2,14 +2,16 @@
 
 import { useState, useTransition } from "react"
 import Link from "next/link"
-import { Plus, Check, Pill, Calendar, UserRound } from "lucide-react"
+import { Plus, Check, Pill, Calendar, Trash2, UserRound } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { useTimeZone } from "@/components/time-zone-provider"
 import { LanguageToggle } from "@/components/language-toggle"
 import { SectionLabel, CardLabel } from "@/components/lytli-ui"
 import { SheetModal, Field, inputClass } from "@/components/sheet-modal"
 import { toggleDose, type Dose } from "@/app/actions/medications"
-import { toggleTask, addTask, type TaskRow } from "@/app/actions/tasks"
+import { toggleTask, addTask, deleteTask, type TaskRow } from "@/app/actions/tasks"
 import type { AppointmentRow } from "@/app/actions/appointments"
+import { zonedParts } from "@/lib/timezone"
 import { cn } from "@/lib/utils"
 import { PatientStatusCard } from "@/components/patient-status-card"
 import type { PatientStatusValue } from "@/app/actions/patient-status"
@@ -20,7 +22,6 @@ export function HomeClient({
   doses,
   tasks,
   nextAppt,
-  adherence,
   careProfileId,
   patientStatus,
 }: {
@@ -29,7 +30,6 @@ export function HomeClient({
   doses: Dose[]
   tasks: TaskRow[]
   nextAppt: AppointmentRow | null
-  adherence: number
   careProfileId: number | null
   patientStatus: { status: PatientStatusValue; updatedAt: string } | null
 }) {
@@ -38,9 +38,11 @@ export function HomeClient({
   const [open, setOpen] = useState(false)
   const [taskTitle, setTaskTitle] = useState("")
 
-  const hour = new Date().getHours()
+  const timeZone = useTimeZone()
+  const hour = Number(zonedParts(new Date(), timeZone).hour)
   const greeting = hour < 12 ? t("goodMorning") : hour < 18 ? t("goodAfternoon") : t("goodEvening")
-  const nextDose = doses.find((d) => !d.taken)
+  const nextDose = doses.find((d) => d.status === "pending")
+  const takenCount = doses.filter((d) => d.taken).length
 
   function submitTask(e: React.FormEvent) {
     e.preventDefault()
@@ -96,9 +98,9 @@ export function HomeClient({
             <Pill className="h-3.5 w-3.5" /> {t("nextDose")}
           </div>
           <div className="text-sm font-semibold text-foreground">
-            {nextDose ? `${nextDose.name}` : t("allDone")}
+            {nextDose ? nextDose.name : doses.length > 0 ? t("allDone") : "—"}
           </div>
-          <div className="text-xs text-muted-foreground">{nextDose ? nextDose.time : `${adherence}%`}</div>
+          <div className="text-xs text-muted-foreground">{nextDose ? nextDose.time : doses.length > 0 ? `${takenCount}/${doses.length}` : ""}</div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
@@ -108,7 +110,7 @@ export function HomeClient({
             <>
               <div className="truncate text-sm font-semibold text-foreground">{nextAppt.title}</div>
               <div className="text-xs text-muted-foreground">
-                {new Date(nextAppt.startsAt).toLocaleDateString(lang, { day: "numeric", month: "short" })}
+                {new Date(nextAppt.startsAt).toLocaleDateString(lang, { day: "numeric", month: "short", timeZone })}
               </div>
             </>
           ) : (
@@ -139,6 +141,7 @@ export function HomeClient({
               type="button"
               aria-label={d.name}
               aria-pressed={d.taken}
+              disabled={pending}
               onClick={() => startTransition(async () => { await toggleDose(d.medicationId, d.time) })}
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors cursor-pointer",
@@ -174,6 +177,7 @@ export function HomeClient({
                 type="button"
                 aria-label={task.title}
                 aria-pressed={task.completed}
+                disabled={pending}
                 onClick={() => startTransition(async () => { await toggleTask(task.id, !task.completed) })}
                 className={cn(
                   "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md text-xs transition-colors cursor-pointer",
@@ -182,9 +186,18 @@ export function HomeClient({
               >
                 {task.completed && "✓"}
               </button>
-              <span className={cn("text-[13px] text-foreground", task.completed && "line-through opacity-60")}>
+              <span className={cn("min-w-0 flex-1 text-[13px] text-foreground", task.completed && "line-through opacity-60")}>
                 {task.title}
               </span>
+              <button
+                type="button"
+                aria-label={`${t("delete")} ${task.title}`}
+                disabled={pending}
+                onClick={() => startTransition(async () => { await deleteTask(task.id) })}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-pill-missed hover:text-destructive cursor-pointer"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
             </div>
           ))}
         </div>

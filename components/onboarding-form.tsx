@@ -56,7 +56,7 @@ export function OnboardingForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background px-6 pb-10 pt-14">
+    <div className="flex min-h-dvh flex-col bg-background px-6 pb-10 pt-14">
       <div className="mb-8 flex items-center justify-between">
         <div className="flex gap-2">
           {[1, 2, 3].map((s) => (

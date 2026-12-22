@@ -18,8 +18,8 @@ function syncLangCookie(lang: Lang) {
   document.cookie = `${STORAGE_KEY}=${lang}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en")
+export function LanguageProvider({ initialLang, children }: { initialLang: Lang; children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initialLang)
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as Lang | null
@@ -28,6 +28,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       syncLangCookie(stored)
     }
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next)

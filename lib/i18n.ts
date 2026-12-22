@@ -162,7 +162,7 @@ const dict = {
   },
   patientNamePlaceholder: {
     en: "Their name",
-    pt: "Nome deles",
+    pt: "Nome da pessoa",
     es: "Su nombre",
   },
   ageLabel: { en: "Age", pt: "Idade", es: "Edad" },
@@ -316,9 +316,9 @@ const dict = {
     es: "Tomar con comida",
   },
   addMedication: {
-    en: "+ Add medication",
-    pt: "+ Adicionar medicamento",
-    es: "+ Agregar medicamento",
+    en: "Add medication",
+    pt: "Adicionar medicamento",
+    es: "Agregar medicamento",
   },
 
   // Ask
@@ -384,9 +384,9 @@ const dict = {
     es: "La culpa a menudo significa que te importa profundamente — eso es una fortaleza. Establece un pequeño límite esta semana, aunque sea una hora solo para ti. Cuidar de ti mismo ES parte de cuidar. 🌱",
   },
   askQuotaLock: {
-    en: "You've used all your free wellness sessions this month. Upgrade to Lytli Pro for 20 sessions plus Family Circle access.",
-    pt: "Você usou todas as suas sessões gratuitas de bem-estar este mês. Faça upgrade para o Lytli Pro para 20 sessões e acesso ao Círculo Familiar.",
-    es: "Has usado todas tus sesiones gratuitas de bienestar este mes. Actualiza a Lytli Pro para 20 sesiones y acceso al Círculo Familiar.",
+    en: "You've used all your free wellness sessions this month. Upgrade to Lytli Pro for unlimited sessions and more Family Circle seats.",
+    pt: "Você usou todas as suas sessões gratuitas de bem-estar este mês. Faça upgrade para o Lytli Pro e tenha sessões ilimitadas e mais lugares no Círculo Familiar.",
+    es: "Has usado todas tus sesiones gratuitas de bienestar este mes. Actualiza a Lytli Pro y ten sesiones ilimitadas y más lugares en el Círculo Familiar.",
   },
   upgradePro: {
     en: "Upgrade to Lytli Pro",
@@ -406,9 +406,9 @@ const dict = {
   openInMaps: { en: "Maps", pt: "Mapa", es: "Mapa" },
   openInMapsLabel: { en: "Open address in Google Maps", pt: "Abrir endereço no Google Maps", es: "Abrir dirección en Google Maps" },
   addAppointment: {
-    en: "+ Add appointment",
-    pt: "+ Adicionar consulta",
-    es: "+ Agregar cita",
+    en: "Add appointment",
+    pt: "Adicionar consulta",
+    es: "Agregar cita",
   },
 
   // Family
@@ -439,9 +439,9 @@ const dict = {
   activeNow: { en: "Active now", pt: "Ativo agora", es: "Activo ahora" },
   lastSeen: { en: "Last seen", pt: "Visto há", es: "Visto hace" },
   inviteMember: {
-    en: "+ Invite family member",
-    pt: "+ Convidar familiar",
-    es: "+ Invitar familiar",
+    en: "Invite family member",
+    pt: "Convidar familiar",
+    es: "Invitar familiar",
   },
   sharingSettings: {
     en: "Sharing settings",
@@ -551,7 +551,7 @@ const dict = {
   privacyBody: {
     en: "1. Data we collect\nAccount details, the name/age/relationship of the person you care for, medications and appointments you add, and wellness check-ins.\n\n2. How we use it\nTo provide reminders, organization, family sharing, and general wellness tips.\n\n3. Family sharing\nYou control what is shared with your Family Circle through sharing settings.\n\n4. AI sessions\nYour wellness sessions are stored to show your history. They are NOT used to train AI models.\n\n5. Security\nData is encrypted in transit and at rest.\n\n6. Your rights\nYou may access, correct, or delete your data at any time.\n\n7. Regional laws\nWe comply with LGPD (Brazil) and CCPA (California).\n\n8. Age requirement\nLytli is for adults 18 and older only.\n\n9. Contact\nEmail admin@giqdigital.com.",
     pt: "1. Dados que coletamos\nInformações da conta, nome/idade/relação da pessoa que você cuida, medicamentos e consultas que você adiciona e check-ins de bem-estar.\n\n2. Como usamos\nPara fornecer lembretes, organização, compartilhamento familiar e dicas gerais de bem-estar.\n\n3. Compartilhamento familiar\nVocê controla o que é compartilhado com seu Círculo Familiar nas configurações de compartilhamento.\n\n4. Sessões de IA\nSuas sessões de bem-estar são armazenadas para mostrar seu histórico. Elas NÃO são usadas para treinar modelos de IA.\n\n5. Segurança\nOs dados são criptografados em trânsito e em repouso.\n\n6. Seus direitos\nVocê pode acessar, corrigir ou excluir seus dados a qualquer momento.\n\n7. Leis regionais\nCumprimos a LGPD (Brasil) e a CCPA (Califórnia).\n\n8. Requisito de idade\nA Lytli é apenas para adultos com 18 anos ou mais.\n\n9. Contato\nEscreva para admin@giqdigital.com.",
-    es: "1. Datos que recopilamos\nDatos de la cuenta, nombre/edad/relación de la persona que cuidas, medicamentos y citas que agregas, y check-ins de bienestar.\n\n2. Cómo los usamos\nPara ofrecer recordatorios, organización, compartir con la familia y consejos generales de bienestar.\n\n3. Compartir con la familia\nTú controlas lo que se comparte con tu Círculo Familiar mediante la configuración de compartir.\n\n4. Sesiones de IA\nTus sesiones de bienestar se almacenan para mostrar tu historial. NO se usan para entrenar modelos de IA.\n\n5. Seguridad\nLos datos se cifran en tránsito y en reposo.\n\n6. Tus derechos\nPuedes acceder, corregir o eliminar tus datos en cualquier momento.\n\n7. Leyes regionales\nCumplimos con LGPD (Brasil) y CCPA (California).\n\n8. Requisito de edad\nLytli es solo para adultos de 18 a��os o más.\n\n9. Contacto\nEscribe a admin@giqdigital.com.",
+    es: "1. Datos que recopilamos\nDatos de la cuenta, nombre/edad/relación de la persona que cuidas, medicamentos y citas que agregas, y check-ins de bienestar.\n\n2. Cómo los usamos\nPara ofrecer recordatorios, organización, compartir con la familia y consejos generales de bienestar.\n\n3. Compartir con la familia\nTú controlas lo que se comparte con tu Círculo Familiar mediante la configuración de compartir.\n\n4. Sesiones de IA\nTus sesiones de bienestar se almacenan para mostrar tu historial. NO se usan para entrenar modelos de IA.\n\n5. Seguridad\nLos datos se cifran en tránsito y en reposo.\n\n6. Tus derechos\nPuedes acceder, corregir o eliminar tus datos en cualquier momento.\n\n7. Leyes regionales\nCumplimos con LGPD (Brasil) y CCPA (California).\n\n8. Requisito de edad\nLytli es solo para adultos de 18 años o más.\n\n9. Contacto\nEscribe a admin@giqdigital.com.",
   },
 
   // Legal — Disclaimer
@@ -638,7 +638,7 @@ const dict = {
   // Subscription
   managePlan: { en: "Manage plan", pt: "Gerenciar plano", es: "Gestionar plan" },
   currentPlanFree: { en: "Free", pt: "Gratuito", es: "Gratis" },
-  currentPlanPro: { en: "Pro · $9.99/mo", pt: "Pro · $9,99/mês", es: "Pro · $9,99/mes" },
+  currentPlanPro: { en: "Pro", pt: "Pro", es: "Pro" },
   upgradeToPro: { en: "Upgrade to Pro", pt: "Assinar o Pro", es: "Actualizar a Pro" },
   cancelSubscription: { en: "Cancel subscription", pt: "Cancelar assinatura", es: "Cancelar suscripción" },
   cancelConfirm: { en: "Cancel your Pro subscription? You'll keep access until the end of the billing period.", pt: "Cancelar sua assinatura Pro? Você mantém o acesso até o fim do período de cobrança.", es: "¿Cancelar tu suscripción Pro? Mantendrás el acceso hasta el final del período de facturación." },
@@ -750,6 +750,23 @@ const dict = {
     pt: "Status do paciente e medicamentos atualizados pelo cuidador",
     es: "Estado del paciente y medicamentos actualizados por el cuidador",
   },
+  profileAndCheckin: { en: "Profile and weekly check-in", pt: "Perfil e check-in semanal", es: "Perfil y check-in semanal" },
+  pastAppointments: { en: "Past", pt: "Anteriores", es: "Anteriores" },
+  paymentPending: { en: "Payment pending", pt: "Pagamento pendente", es: "Pago pendiente" },
+  markTaken: { en: "Mark as taken", pt: "Marcar como tomado", es: "Marcar como tomado" },
+  markNotTaken: { en: "Mark as not taken", pt: "Marcar como não tomado", es: "Marcar como no tomado" },
+  invalidTimes: {
+    en: "Use times like 08:00, 20:00.",
+    pt: "Use horários como 08:00, 20:00.",
+    es: "Usa horarios como 08:00, 20:00.",
+  },
+  errorTitle: { en: "Something went wrong", pt: "Algo deu errado", es: "Algo salió mal" },
+  errorBody: {
+    en: "Your last change may not have been saved. Check your connection and try again.",
+    pt: "Sua última alteração pode não ter sido salva. Confira sua conexão e tente de novo.",
+    es: "Es posible que tu último cambio no se haya guardado. Revisa tu conexión e inténtalo de nuevo.",
+  },
+  tryAgain: { en: "Try again", pt: "Tentar de novo", es: "Intentar de nuevo" },
 } satisfies Record<string, Entry>
 
 export type TKey = keyof typeof dict

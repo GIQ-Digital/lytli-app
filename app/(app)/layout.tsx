@@ -1,21 +1,33 @@
 import { redirect } from "next/navigation"
 import { getCurrentUser, getPrimaryRecipient } from "@/lib/auth-helpers"
+import { getUserTimeZone } from "@/lib/user-time-zone"
+import { getTodaySchedule } from "@/app/actions/medications"
 import { EmergencyBanner } from "@/components/emergency-banner"
 import { MedicalDisclaimerBar } from "@/components/medical-disclaimer"
 import { BottomNav } from "@/components/bottom-nav"
+import { NotificationContextSync } from "@/components/notification-context-sync"
+import { TimeZoneProvider } from "@/components/time-zone-provider"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
   if (!user) redirect("/login")
   const recipient = await getPrimaryRecipient(user.id)
   if (!recipient) redirect("/onboarding")
+  const [timeZone, doses] = await Promise.all([getUserTimeZone(user.id), getTodaySchedule()])
 
+  // Only the content area scrolls. The page itself never does, so the bottom bar can't
+  // move when the phone's browser shows or hides its own toolbar.
   return (
-    <div className="flex min-h-screen flex-col">
-      <EmergencyBanner />
-      <MedicalDisclaimerBar />
-      <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
-      <BottomNav />
-    </div>
+    <TimeZoneProvider timeZone={timeZone}>
+      <div className="flex h-dvh flex-col overflow-hidden">
+        <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <EmergencyBanner />
+          <MedicalDisclaimerBar />
+          <main className="px-4 pb-6 pt-4">{children}</main>
+        </div>
+        <BottomNav hasMissedDose={doses.some((d) => d.status === "missed")} />
+      </div>
+      <NotificationContextSync />
+    </TimeZoneProvider>
   )
 }
