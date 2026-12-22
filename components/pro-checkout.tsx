@@ -12,7 +12,7 @@ import type { BillingInterval } from "@/lib/pricing"
 // Hardcoded because the Vercel Stripe integration overrides NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 // with a key from a different account. Publishable keys are public by design.
 const stripePromise = loadStripe(
-  "pk_test_51TzfP0AF2CmMVQpXLGZExKdKusNv4kB0UzBS8yR7FvzaDls8ad1aVV8xdx6UNAmQwiqQRBHjKcWVhzMjVYjn0tKI00421XhYIG",
+  "pk_live_51TzfOlPN63tQbp4SaCsDOhxtpYz9t61LJ2WVQ0LkRC0zmnOkLVUlDgOyOk7TsSIIe4H202oiztzdk6r7P1kzRV2f00UoKolh7h",
 )
 
 export function ProCheckout({ interval }: { interval: BillingInterval }) {
