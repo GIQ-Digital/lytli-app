@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db"
 import { appointments } from "@/lib/db/schema"
-import { getUserId } from "@/lib/auth-helpers"
+import { getActiveUserId } from "@/lib/auth-helpers"
 import { and, eq, gte, asc } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { after } from "next/server"
@@ -13,7 +13,7 @@ const REMINDER_MINUTES = [15, 60, 1440]
 export type AppointmentRow = typeof appointments.$inferSelect
 
 export async function getAppointments(): Promise<AppointmentRow[]> {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   return db
     .select()
     .from(appointments)
@@ -22,7 +22,7 @@ export async function getAppointments(): Promise<AppointmentRow[]> {
 }
 
 export async function getUpcomingAppointments(): Promise<AppointmentRow[]> {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const now = new Date()
   return db
     .select()
@@ -39,7 +39,7 @@ export async function addAppointment(input: {
   reminderMinutes?: number
   notes?: string
 }) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   if (!input.title?.trim()) throw new Error("Title required")
   // A date without an offset would be read in the server's time zone and saved hours off.
   const startsAt = /(?:Z|[+-]\d{2}:\d{2})$/.test(input.startsAt ?? "") ? new Date(input.startsAt) : null
@@ -61,7 +61,7 @@ export async function addAppointment(input: {
 }
 
 export async function deleteAppointment(id: number) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   await db.delete(appointments).where(and(eq(appointments.id, id), eq(appointments.userId, userId)))
   revalidatePath("/schedule")
   revalidatePath("/home")

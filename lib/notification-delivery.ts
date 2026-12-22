@@ -4,8 +4,10 @@ import { appointments, medLogs, medications, notificationPrefs, notificationQueu
 import { sendNotification, type LocalizedText } from "@/lib/notify"
 import { asLang, type NotifyLang } from "@/lib/family-notify"
 import { normalizeTime, parseTimes } from "@/lib/schedule"
+import { isSignupTrial } from "@/lib/subscription"
+import { findSubscription, userHasAccess } from "@/lib/subscription-store"
 import { resolveTimeZone } from "@/lib/timezone"
-import { type AppointmentPayload, type MedicationPayload } from "@/lib/notification-queue"
+import { type AppointmentPayload, type MedicationPayload, type TrialPayload } from "@/lib/notification-queue"
 
 const APPOINTMENT_TITLES: Record<number, LocalizedText> = {
   15: { pt: "Consulta em 15 minutos", en: "Appointment in 15 minutes", es: "Cita en 15 minutos" },
@@ -73,6 +75,34 @@ async function appointmentMessage(entry: QueueEntry, lang: NotifyLang, timeZone:
   }
 }
 
+async function trialMessage(entry: QueueEntry): Promise<Message | null> {
+  const { trialEndsAt } = entry.payload as TrialPayload
+  const sub = await findSubscription(entry.userId)
+  // Skipped when they have already subscribed.
+  if (!sub || !isSignupTrial(sub) || sub.currentPeriodEnd?.toISOString() !== trialEndsAt) return null
+  return {
+    title: {
+      pt: "Seu teste grátis termina amanhã",
+      en: "Your free trial ends tomorrow",
+      es: "Tu prueba gratis termina mañana",
+    },
+    body: {
+      pt: "Assine para continuar usando o Lytli e recebendo os lembretes de remédios e consultas.",
+      en: "Subscribe to keep using Lytli and getting medication and appointment reminders.",
+      es: "Suscríbete para seguir usando Lytli y recibiendo los recordatorios de medicamentos y citas.",
+    },
+    url: "/billing",
+  }
+}
+
+async function buildMessage(entry: QueueEntry, lang: NotifyLang, timeZone: string): Promise<Message | null> {
+  // The trial can end between queueing and delivery.
+  if (!(await userHasAccess(entry.userId))) return null
+  if (entry.type === "medication") return medicationMessage(entry)
+  if (entry.type === "trial") return trialMessage(entry)
+  return appointmentMessage(entry, lang, timeZone)
+}
+
 /**
  * Sends one queued reminder. Re-checks the medication or appointment first, so a dose
  * already marked as taken, an edited time or a deleted entry is skipped instead of sent.
@@ -91,8 +121,7 @@ export async function deliverQueuedNotification(queueId: number) {
   const lang = asLang(pref?.language)
   const timeZone = resolveTimeZone(pref?.timeZone)
 
-  const message =
-    entry.type === "medication" ? await medicationMessage(entry) : await appointmentMessage(entry, lang, timeZone)
+  const message = await buildMessage(entry, lang, timeZone)
 
   // Claim the row before sending so a retried step can never push the same reminder twice.
   const claimed = await db

@@ -3,15 +3,8 @@
 import { db } from "@/lib/db"
 import { wellnessCheckins } from "@/lib/db/schema"
 import { desc, eq } from "drizzle-orm"
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
+import { getActiveUserId } from "@/lib/auth-helpers"
 import { revalidatePath } from "next/cache"
-
-async function getUserId() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error("Unauthorized")
-  return session.user.id
-}
 
 function clamp(n: number) {
   if (Number.isNaN(n)) return 3
@@ -19,7 +12,7 @@ function clamp(n: number) {
 }
 
 export async function getLatestCheckin() {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const [latest] = await db
     .select()
     .from(wellnessCheckins)
@@ -30,7 +23,7 @@ export async function getLatestCheckin() {
 }
 
 export async function saveCheckin(input: { mood: number; energy: number; stress: number; sleep: number; note?: string }) {
-  const userId = await getUserId()
+  const userId = await getActiveUserId()
   const [row] = await db
     .insert(wellnessCheckins)
     .values({

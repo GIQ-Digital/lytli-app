@@ -1,7 +1,7 @@
 "use server"
 
 import { db } from "@/lib/db"
-import { careRecipient, subscriptions } from "@/lib/db/schema"
+import { careRecipient } from "@/lib/db/schema"
 import { getUserId, getPrimaryRecipient } from "@/lib/auth-helpers"
 import { eq } from "drizzle-orm"
 
@@ -42,12 +42,6 @@ export async function completeOnboarding(input: {
       notes: challengeNotes,
       isPrimary: true,
     })
-  }
-
-  // Ensure a subscription row exists (free plan by default)
-  const sub = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
-  if (sub.length === 0) {
-    await db.insert(subscriptions).values({ userId, plan: "free", status: "inactive" })
   }
 
   return { ok: true }

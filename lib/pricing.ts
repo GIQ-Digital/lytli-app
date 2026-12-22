@@ -1,6 +1,7 @@
 export type PriceRegion = "americas" | "brasil" | "international"
+export type BillingInterval = "month" | "year"
 
-export const TRIAL_DAYS = 5
+export const TRIAL_DAYS = 7
 
 const LATAM_COUNTRIES = new Set([
   "AR", "MX", "CO", "CL", "PE", "UY", "EC", "BO", "PY", "VE",
@@ -14,22 +15,15 @@ export function getRegionForCountry(country: string | null | undefined): PriceRe
   return "international"
 }
 
-export const REGION_PRICES: Record<
-  PriceRegion,
-  { flag: string; amount: { en: string; pt: string; es: string } }
-> = {
-  americas: {
-    flag: "🌎",
-    amount: { en: "$4.99/month", pt: "US$4,99/mês", es: "US$4,99/mes" },
-  },
-  brasil: {
-    flag: "🇧🇷",
-    amount: { en: "R$19.90/month", pt: "R$19,90/mês", es: "R$19,90/mes" },
-  },
-  international: {
-    flag: "🌍",
-    amount: { en: "$9.99/month", pt: "US$9,99/mês", es: "US$9,99/mes" },
-  },
-}
+/** A price as configured in Stripe, in cents. */
+export type PlanPrice = { interval: BillingInterval; amount: number; currency: string }
 
-export const REGION_ORDER: PriceRegion[] = ["americas", "brasil", "international"]
+const LOCALES = { en: "en-US", pt: "pt-BR", es: "es-MX" } as const
+
+export function formatPrice(cents: number, currency: string, lang: keyof typeof LOCALES) {
+  const amount = (cents / 100).toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const code = currency.toLowerCase()
+  if (code === "brl") return `R$ ${amount}`
+  if (code === "usd") return lang === "en" ? `$${amount}` : `US$ ${amount}`
+  return `${code.toUpperCase()} ${amount}`
+}

@@ -7,38 +7,53 @@ import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { useTimeZone } from "@/components/time-zone-provider"
 import { LanguageToggle } from "@/components/language-toggle"
+import { primaryButtonClass } from "@/components/lytli-ui"
 import { ProCheckout } from "@/components/pro-checkout"
 import { cancelSubscriptionAtPeriodEnd } from "@/app/actions/account"
-import { REGION_ORDER, REGION_PRICES, type PriceRegion } from "@/lib/pricing"
-import { isPro as hasProAccess } from "@/lib/subscription"
+import { formatPrice, type BillingInterval, type PlanPrice } from "@/lib/pricing"
 import { cn } from "@/lib/utils"
 
-type Sub = {
-  plan: "free" | "pro"
-  status: string | null
+export function BillingClient({
+  plans,
+  subscribed,
+  price,
+  trialDaysLeft,
+  status,
+  cancelAtPeriodEnd,
+  currentPeriodEnd,
+}: {
+  plans: PlanPrice[]
+  subscribed: boolean
+  price: PlanPrice | null
+  trialDaysLeft: number | null
+  status: string
   cancelAtPeriodEnd: boolean
   currentPeriodEnd: string | null
-}
-
-const REGION_LABEL_KEY = {
-  americas: "regionAmericas",
-  brasil: "regionBrasil",
-  international: "regionInternational",
-} as const
-
-export function BillingClient({ subscription, region }: { subscription: Sub; region: PriceRegion }) {
+}) {
   const { t, lang } = useLanguage()
   const router = useRouter()
+  const [interval, selectInterval] = useState<BillingInterval>(
+    plans.some((plan) => plan.interval === "month") ? "month" : "year",
+  )
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [cancelError, setCancelError] = useState(false)
   const timeZone = useTimeZone()
 
-  const isTrialing = subscription.plan === "pro" && subscription.status === "trialing"
-  const isPro = hasProAccess({ plan: subscription.plan, status: subscription.status ?? "" })
+  const isTrialing = status === "trialing"
+  const locked = !subscribed && trialDaysLeft === null
+  const trialEnded = locked && isTrialing
 
-  const periodEnd = subscription.currentPeriodEnd
-    ? new Date(subscription.currentPeriodEnd).toLocaleDateString(
+  const perks = [t("perkReminders"), t("perkAi"), t("perkSeats")]
+  const monthly = plans.find((plan) => plan.interval === "month")
+  const yearly = plans.find((plan) => plan.interval === "year")
+  const yearlySaving =
+    monthly && yearly && monthly.currency === yearly.currency
+      ? Math.round((1 - yearly.amount / (monthly.amount * 12)) * 100)
+      : 0
+
+  const periodEnd = currentPeriodEnd
+    ? new Date(currentPeriodEnd).toLocaleDateString(
         lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US",
         { day: "numeric", month: "short", year: "numeric", timeZone },
       )
@@ -54,15 +69,15 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
     })
   }
 
-  const statusLabel = subscription.cancelAtPeriodEnd
+  const statusLabel = cancelAtPeriodEnd
     ? t("willCancel")
     : isTrialing
       ? t("trialing")
-      : subscription.status === "past_due"
+      : status === "past_due"
         ? t("paymentPending")
-        : t("proActive")
+        : t("subscriptionActive")
 
-  const periodLabel = subscription.cancelAtPeriodEnd
+  const periodLabel = cancelAtPeriodEnd
     ? t("willCancel")
     : isTrialing
       ? t("trialEnds")
@@ -73,8 +88,8 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
       <header className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <Link
-            href="/profile"
-            aria-label={t("cancel")}
+            href={locked ? "/account" : "/home"}
+            aria-label={locked ? t("openAccount") : t("back")}
             className="-ml-3 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -84,13 +99,17 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
         <LanguageToggle variant="pills" />
       </header>
 
-      {isPro ? (
+      {subscribed ? (
         <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">Lytli Pro</p>
+              <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+                {t("yourSubscription")}
+              </p>
               <p className="mt-1 text-lg font-semibold text-foreground">
-                {REGION_PRICES[region].amount[lang]}
+                {price
+                  ? `${formatPrice(price.amount, price.currency, lang)}${t(price.interval === "year" ? "perYear" : "perMonth")}`
+                  : "Lytli"}
               </p>
             </div>
             <span className="rounded-full bg-primary px-3 py-1 text-[13px] font-medium text-primary-foreground">
@@ -102,79 +121,87 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
               {periodLabel} · {periodEnd}
             </p>
           )}
-          <PerkList title={t("proIncludes")} perks={[t("perkAi"), t("perkSeats"), t("perkSummaries")]} />
+          <PerkList title={t("proIncludes")} perks={perks} />
         </section>
       ) : (
         <section aria-labelledby="pricing-title">
-          <h2 id="pricing-title" className="text-base font-semibold text-foreground text-balance">
-            {t("regionalPricingTitle")}
+          <h2 id="pricing-title" className="text-lg font-semibold text-foreground text-balance">
+            {trialEnded
+              ? t("trialEndedTitle")
+              : locked
+                ? t("subscriptionEndedTitle")
+                : trialDaysLeft === 1
+                  ? t("trialOneDayLeft")
+                  : t("trialDaysLeft").replace("{n}", String(trialDaysLeft))}
           </h2>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground text-pretty">
-            {t("regionalPricingNote")}
+            {locked ? t("subscribeToContinue") : t("subscribeEarlyNote")}
           </p>
 
-          <ul className="mt-4 flex flex-col gap-3">
-            {REGION_ORDER.map((r) => {
-              const isCurrent = r === region
+          <div role="radiogroup" aria-labelledby="pricing-title" className="mt-4 flex flex-col gap-3">
+            {plans.map(({ interval: option, amount, currency }) => {
+              const selected = option === interval
               return (
-                <li
-                  key={r}
-                  aria-current={isCurrent ? "true" : undefined}
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => selectInterval(option)}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm",
-                    isCurrent ? "border-primary ring-2 ring-primary/20" : "border-border opacity-80",
+                    "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border bg-card p-4 text-left shadow-sm",
+                    selected ? "border-primary ring-2 ring-primary/20" : "border-border",
                   )}
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="text-2xl leading-none">
-                      {REGION_PRICES[r].flag}
+                  <span>
+                    <span className="block text-[16px] font-semibold text-foreground">
+                      {t(option === "year" ? "planYearly" : "planMonthly")}
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-[16px] font-semibold text-foreground">{t(REGION_LABEL_KEY[r])}</p>
-                      <p className="mt-0.5 text-[15px] font-medium text-foreground">
-                        {REGION_PRICES[r].amount[lang]}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[13px] font-medium text-muted-foregrounder">
-                      {t("freeTrialBadge")}
+                    <span className="mt-0.5 block text-[15px] font-medium text-foreground">
+                      {formatPrice(amount, currency, lang)}
+                      {t(option === "year" ? "perYear" : "perMonth")}
                     </span>
-                    {isCurrent && (
-                      <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[13px] font-medium uppercase tracking-wide text-primary-foreground">
-                        {t("yourRegion")}
-                      </span>
-                    )}
-                  </div>
-                </li>
+                  </span>
+                  {option === "year" && yearlySaving > 0 && (
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[13px] font-medium text-green-darker">
+                      {t("yearlySaving").replace("{n}", String(yearlySaving))}
+                    </span>
+                  )}
+                </button>
               )
             })}
-          </ul>
+          </div>
 
           <div className="mt-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <PerkList title={t("proIncludes")} perks={[t("perkAi"), t("perkSeats"), t("perkSummaries")]} />
+            <PerkList title={t("proIncludes")} perks={perks} />
           </div>
         </section>
       )}
 
       <div className="mt-5">
-        {!isPro && !checkoutOpen && (
+        {!subscribed && plans.length === 0 && (
+          <p role="alert" className="text-center text-[15px] text-destructive">
+            {t("plansUnavailable")}
+          </p>
+        )}
+
+        {!subscribed && plans.length > 0 && !checkoutOpen && (
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="flex w-full items-center justify-center rounded-full bg-coral py-4 text-[16px] font-bold text-coral-foreground transition-opacity hover:opacity-90"
+            className={primaryButtonClass}
           >
-            {t("startFreeTrial")}
+            {t("subscribeNow")}
           </button>
         )}
 
-        {!isPro && checkoutOpen && (
+        {!subscribed && checkoutOpen && (
           <div className="rounded-2xl border border-border bg-card p-2 shadow-sm">
-            <ProCheckout />
+            <ProCheckout key={interval} interval={interval} />
           </div>
         )}
 
-        {isPro && !subscription.cancelAtPeriodEnd && (
+        {subscribed && !cancelAtPeriodEnd && (
           <button
             type="button"
             onClick={handleCancel}

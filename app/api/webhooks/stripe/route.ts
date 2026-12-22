@@ -37,6 +37,10 @@ async function updateBySubscription(
 
   if (updated.length > 0) return
 
+  // An unknown subscription can only grant access. If it ended, the user's row belongs to
+  // their sign-up trial or to a newer subscription, and must not be overwritten.
+  if (values.plan !== "pro") return
+
   const userId = sub.metadata?.userId
   if (!userId) {
     console.log("[stripe-webhook] No matching user for subscription", sub.id)
@@ -47,7 +51,7 @@ async function updateBySubscription(
     .insert(subscriptions)
     .values({
       userId,
-      plan: values.plan ?? "free",
+      plan: values.plan,
       status: values.status ?? "inactive",
       ...set,
       stripeSubscriptionId: sub.id,
@@ -59,7 +63,10 @@ async function updateBySubscription(
     })
 }
 
-async function handleSubscriptionUpdated(sub: Stripe.Subscription) {
+async function syncSubscription(subscriptionId: string) {
+  // Events can arrive out of order, so the state comes from Stripe and not from the event. A late
+  // "created" event still says "incomplete" and would lock out someone who has already paid.
+  const sub = await stripe.subscriptions.retrieve(subscriptionId)
   await updateBySubscription(sub, {
     plan: PRO_STATUSES.has(sub.status) ? "pro" : "free",
     status: sub.status,
@@ -107,8 +114,10 @@ export async function POST(request: Request) {
 
   try {
     switch (event.type) {
+      // "created" covers a customer who paid and closed the app before it confirmed the checkout.
+      case "customer.subscription.created":
       case "customer.subscription.updated":
-        await handleSubscriptionUpdated(event.data.object)
+        await syncSubscription(event.data.object.id)
         break
       case "customer.subscription.deleted":
         await handleSubscriptionDeleted(event.data.object)
@@ -125,9 +134,7 @@ export async function POST(request: Request) {
     return new Response("Webhook handler failed", { status: 500 })
   }
 
-  revalidatePath("/billing")
-  revalidatePath("/profile")
-  revalidatePath("/ask")
+  revalidatePath("/", "layout")
 
   return Response.json({ received: true })
 }

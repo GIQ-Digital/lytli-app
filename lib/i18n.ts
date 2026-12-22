@@ -253,9 +253,9 @@ const dict = {
     es: "Confirmo que tengo 18 años o más.",
   },
   createAccount: {
-    en: "Create my free account",
-    pt: "Criar minha conta gratuita",
-    es: "Crear mi cuenta gratuita",
+    en: "Start my 7-day free trial",
+    pt: "Começar meus 7 dias grátis",
+    es: "Empezar mis 7 días gratis",
   },
   lytliThinking: {
     en: "Lytli is thinking about you...",
@@ -393,16 +393,6 @@ const dict = {
     pt: "A culpa muitas vezes significa que você se importa profundamente — isso é uma força. Estabeleça um pequeno limite esta semana, mesmo uma hora só para você. Cuidar de si mesmo FAZ parte de cuidar. 🌱",
     es: "La culpa a menudo significa que te importa profundamente — eso es una fortaleza. Establece un pequeño límite esta semana, aunque sea una hora solo para ti. Cuidar de ti mismo ES parte de cuidar. 🌱",
   },
-  askQuotaLock: {
-    en: "You've used all your free wellness sessions this month. Upgrade to Lytli Pro for unlimited sessions and more Family Circle seats.",
-    pt: "Você usou todas as suas sessões gratuitas de bem-estar este mês. Faça upgrade para o Lytli Pro e tenha sessões ilimitadas e mais lugares no Círculo Familiar.",
-    es: "Has usado todas tus sesiones gratuitas de bienestar este mes. Actualiza a Lytli Pro y ten sesiones ilimitadas y más lugares en el Círculo Familiar.",
-  },
-  upgradePro: {
-    en: "Upgrade to Lytli Pro",
-    pt: "Fazer upgrade para o Pro",
-    es: "Actualizar a Lytli Pro",
-  },
 
   // Schedule
   schedule: { en: "Schedule", pt: "Agenda", es: "Agenda" },
@@ -509,11 +499,6 @@ const dict = {
     pt: "Círculo familiar",
     es: "Círculo familiar",
   },
-  sessionsLeft: {
-    en: "Sessions left",
-    pt: "Sessões restantes",
-    es: "Sesiones restantes",
-  },
   seats: { en: "seats", pt: "vagas", es: "plazas" },
   medicalDisclaimerLink: {
     en: "Medical Disclaimer",
@@ -551,9 +536,9 @@ const dict = {
     es: "LYTLI NO ES UN DISPOSITIVO MÉDICO. Los consejos de bienestar de la IA son solo con fines informativos generales para cuidadores. No constituyen consejo, diagnóstico ni tratamiento médico para ninguna persona. Busca siempre a un profesional de salud calificado.",
   },
   termsBody: {
-    en: "1. Acceptance\nBy creating an account or using Lytli, you agree to these Terms of Service and our Privacy Policy.\n\n2. Service description\nLytli is a wellness companion that helps caregivers stay organized and supported. It provides reminders, organization tools, and general wellness tips. It does not provide medical services.\n\n3. Payments\nLytli Pro is $9.99/month. You can cancel anytime; access continues until the end of the billing period.\n\n4. Intellectual property\nLytli™ is a trademark of GIQ Digital. All content and software are owned by GIQ Digital.\n\n5. Governing law\nThese terms are governed by the laws of Brazil and the United States.\n\n6. Contact\nQuestions? Email admin@giqdigital.com.",
-    pt: "1. Aceitação\nAo criar uma conta ou usar a Lytli, você concorda com estes Termos de Serviço e nossa Política de Privacidade.\n\n2. Descrição do serviço\nA Lytli é uma companhia de bem-estar que ajuda cuidadores a se organizarem e se sentirem apoiados. Oferece lembretes, ferramentas de organização e dicas gerais de bem-estar. Não presta serviços médicos.\n\n3. Pagamentos\nO Lytli Pro custa $9,99/mês. Você pode cancelar quando quiser; o acesso continua até o fim do período de cobrança.\n\n4. Propriedade intelectual\nLytli™ é uma marca da GIQ Digital. Todo o conteúdo e software pertencem à GIQ Digital.\n\n5. Legislação aplicável\nEstes termos são regidos pelas leis do Brasil e dos Estados Unidos.\n\n6. Contato\nDúvidas? Escreva para admin@giqdigital.com.",
-    es: "1. Aceptación\nAl crear una cuenta o usar Lytli, aceptas estos Términos de Servicio y nuestra Política de Privacidad.\n\n2. Descripción del servicio\nLytli es un compañero de bienestar que ayuda a los cuidadores a organizarse y sentirse apoyados. Ofrece recordatorios, herramientas de organización y consejos generales de bienestar. No presta servicios médicos.\n\n3. Pagos\nLytli Pro cuesta $9,99/mes. Puedes cancelar en cualquier momento; el acceso continúa hasta el final del período de facturación.\n\n4. Propiedad intelectual\nLytli™ es una marca de GIQ Digital. Todo el contenido y software pertenecen a GIQ Digital.\n\n5. Ley aplicable\nEstos términos se rigen por las leyes de Brasil y Estados Unidos.\n\n6. Contacto\n¿Preguntas? Escribe a admin@giqdigital.com.",
+    en: "1. Acceptance\nBy creating an account or using Lytli, you agree to these Terms of Service and our Privacy Policy.\n\n2. Service description\nLytli is a wellness companion that helps caregivers stay organized and supported. It provides reminders, organization tools, and general wellness tips. It does not provide medical services.\n\n3. Payments\nNew accounts get a 7-day free trial, with no card required. After it, using Lytli requires a monthly or yearly subscription, at the price shown for your region before you subscribe. Subscriptions renew automatically. You can cancel anytime; access continues until the end of the billing period.\n\n4. Intellectual property\nLytli™ is a trademark of GIQ Digital. All content and software are owned by GIQ Digital.\n\n5. Governing law\nThese terms are governed by the laws of Brazil and the United States.\n\n6. Contact\nQuestions? Email admin@giqdigital.com.",
+    pt: "1. Aceitação\nAo criar uma conta ou usar a Lytli, você concorda com estes Termos de Serviço e nossa Política de Privacidade.\n\n2. Descrição do serviço\nA Lytli é uma companhia de bem-estar que ajuda cuidadores a se organizarem e se sentirem apoiados. Oferece lembretes, ferramentas de organização e dicas gerais de bem-estar. Não presta serviços médicos.\n\n3. Pagamentos\nContas novas têm 7 dias de teste grátis, sem cartão. Depois disso, o uso da Lytli exige uma assinatura mensal ou anual, pelo preço mostrado para a sua região antes de você assinar. A assinatura renova automaticamente. Você pode cancelar quando quiser; o acesso continua até o fim do período de cobrança.\n\n4. Propriedade intelectual\nLytli™ é uma marca da GIQ Digital. Todo o conteúdo e software pertencem à GIQ Digital.\n\n5. Legislação aplicável\nEstes termos são regidos pelas leis do Brasil e dos Estados Unidos.\n\n6. Contato\nDúvidas? Escreva para admin@giqdigital.com.",
+    es: "1. Aceptación\nAl crear una cuenta o usar Lytli, aceptas estos Términos de Servicio y nuestra Política de Privacidad.\n\n2. Descripción del servicio\nLytli es un compañero de bienestar que ayuda a los cuidadores a organizarse y sentirse apoyados. Ofrece recordatorios, herramientas de organización y consejos generales de bienestar. No presta servicios médicos.\n\n3. Pagos\nLas cuentas nuevas tienen 7 días de prueba gratis, sin tarjeta. Después, usar Lytli requiere una suscripción mensual o anual, al precio que se muestra para tu región antes de suscribirte. La suscripción se renueva automáticamente. Puedes cancelar en cualquier momento; el acceso continúa hasta el final del período de facturación.\n\n4. Propiedad intelectual\nLytli™ es una marca de GIQ Digital. Todo el contenido y software pertenecen a GIQ Digital.\n\n5. Ley aplicable\nEstos términos se rigen por las leyes de Brasil y Estados Unidos.\n\n6. Contacto\n¿Preguntas? Escribe a admin@giqdigital.com.",
   },
 
   // Legal — Privacy
@@ -646,37 +631,92 @@ const dict = {
   sleepLevel: { en: "Sleep quality", pt: "Qualidade do sono", es: "Calidad del sueño" },
 
   // Subscription
+  subscriptionActive: {
+    en: "Subscription active",
+    pt: "Assinatura ativa",
+    es: "Suscripción activa",
+  },
+  yourSubscription: {
+    en: "Your subscription",
+    pt: "Sua assinatura",
+    es: "Tu suscripción",
+  },
+  subscribeNow: {
+    en: "Subscribe",
+    pt: "Assinar",
+    es: "Suscribirme",
+  },
+  noSubscription: {
+    en: "No active subscription",
+    pt: "Sem assinatura ativa",
+    es: "Sin suscripción activa",
+  },
+  planMonthly: {
+    en: "Monthly",
+    pt: "Mensal",
+    es: "Mensual",
+  },
+  planYearly: {
+    en: "Yearly",
+    pt: "Anual",
+    es: "Anual",
+  },
+  perMonth: {
+    en: "/month",
+    pt: "/mês",
+    es: "/mes",
+  },
+  perYear: {
+    en: "/year",
+    pt: "/ano",
+    es: "/año",
+  },
+  yearlySaving: {
+    en: "Save {n}%",
+    pt: "Economize {n}%",
+    es: "Ahorra {n}%",
+  },
+  trialEndedTitle: {
+    en: "Your free trial has ended",
+    pt: "Seu teste grátis terminou",
+    es: "Tu prueba gratis terminó",
+  },
+  subscriptionEndedTitle: {
+    en: "You have no active subscription",
+    pt: "Você está sem assinatura ativa",
+    es: "No tienes una suscripción activa",
+  },
+  subscribeToContinue: {
+    en: "Subscribe to keep using Lytli and getting your reminders. Everything you saved is still here. Cancel anytime.",
+    pt: "Assine para continuar usando o Lytli e recebendo seus lembretes. Tudo o que você salvou continua aqui. Cancele quando quiser.",
+    es: "Suscríbete para seguir usando Lytli y recibiendo tus recordatorios. Todo lo que guardaste sigue aquí. Cancela cuando quieras.",
+  },
+  subscribeEarlyNote: {
+    en: "Subscribe now and pay only when the trial ends. Cancel before that and you won't be charged.",
+    pt: "Assine agora e pague só quando o teste terminar. Se cancelar antes, você não será cobrado.",
+    es: "Suscríbete ahora y paga solo cuando termine la prueba. Si cancelas antes, no se te cobrará.",
+  },
+  plansUnavailable: {
+    en: "We couldn't load the plans. Please try again in a moment.",
+    pt: "Não foi possível carregar os planos. Tente de novo daqui a pouco.",
+    es: "No pudimos cargar los planes. Inténtalo de nuevo en un momento.",
+  },
+  perkReminders: {
+    en: "Medication and appointment reminders",
+    pt: "Lembretes de remédios e consultas",
+    es: "Recordatorios de medicamentos y citas",
+  },
   managePlan: { en: "Manage plan", pt: "Gerenciar plano", es: "Gestionar plan" },
-  currentPlanFree: { en: "Free", pt: "Gratuito", es: "Gratis" },
-  currentPlanPro: { en: "Pro", pt: "Pro", es: "Pro" },
-  upgradeToPro: { en: "Upgrade to Pro", pt: "Assinar o Pro", es: "Actualizar a Pro" },
   cancelSubscription: { en: "Cancel subscription", pt: "Cancelar assinatura", es: "Cancelar suscripción" },
-  cancelConfirm: { en: "Cancel your Pro subscription? You'll keep access until the end of the billing period.", pt: "Cancelar sua assinatura Pro? Você mantém o acesso até o fim do período de cobrança.", es: "¿Cancelar tu suscripción Pro? Mantendrás el acceso hasta el final del período de facturación." },
-  proActive: { en: "Pro active", pt: "Pro ativo", es: "Pro activo" },
+  cancelConfirm: { en: "Cancel your subscription? You'll keep access until the end of the billing period.", pt: "Cancelar sua assinatura? Você mantém o acesso até o fim do período de cobrança.", es: "¿Cancelar tu suscripción? Mantendrás el acceso hasta el final del período de facturación." },
   willCancel: { en: "Cancels at period end", pt: "Cancela no fim do período", es: "Se cancela al final del período" },
   renews: { en: "Renews", pt: "Renova em", es: "Se renueva" },
-  proPerks: { en: "Unlimited AI wellness sessions, up to 6 family seats, and weekly summaries.", pt: "Sessões de bem-estar com IA ilimitadas, até 6 lugares na família e resumos semanais.", es: "Sesiones de bienestar con IA ilimitadas, hasta 6 lugares familiares y resúmenes semanales." },
   proIncludes: { en: "Your plan includes", pt: "Seu plano inclui", es: "Tu plan incluye" },
-  regionAmericas: { en: "Americas", pt: "Américas", es: "Américas" },
-  regionBrasil: { en: "Brasil", pt: "Brasil", es: "Brasil" },
-  regionInternational: { en: "International", pt: "Internacional", es: "Internacional" },
-  freeTrialBadge: { en: "5-day free trial", pt: "5 dias grátis", es: "5 días gratis" },
-  yourRegion: { en: "Your region", pt: "Sua região", es: "Tu región" },
-  startFreeTrial: { en: "Start 5-day free trial", pt: "Começar 5 dias grátis", es: "Empezar 5 días gratis" },
-  regionalPricingTitle: { en: "Lytli Pro pricing", pt: "Preços do Lytli Pro", es: "Precios de Lytli Pro" },
-  regionalPricingNote: {
-    en: "Your price is set automatically by your location. Cancel anytime during the trial and you won't be charged.",
-    pt: "Seu preço é definido automaticamente pela sua localização. Cancele quando quiser durante o teste e você não será cobrado.",
-    es: "Tu precio se define automáticamente según tu ubicación. Cancela cuando quieras durante la prueba y no se te cobrará.",
-  },
   trialing: { en: "Free trial", pt: "Teste grátis", es: "Prueba gratis" },
   trialEnds: { en: "Trial ends", pt: "Teste termina em", es: "La prueba termina" },
-  proUnlocks: { en: "Pro unlocks", pt: "O Pro desbloqueia", es: "Pro desbloquea" },
   perkAi: { en: "Unlimited AI wellness sessions", pt: "Sessões de bem-estar com IA ilimitadas", es: "Sesiones de bienestar con IA ilimitadas" },
   perkSeats: { en: "Up to 6 family circle seats", pt: "Até 6 lugares no círculo familiar", es: "Hasta 6 lugares en el círculo familiar" },
-  perkSummaries: { en: "Weekly care summaries", pt: "Resumos semanais de cuidado", es: "Resúmenes semanales de cuidado" },
-  checkoutTitle: { en: "Lytli Pro", pt: "Lytli Pro", es: "Lytli Pro" },
-  paymentSuccess: { en: "Welcome to Pro! Your subscription is active.", pt: "Bem-vindo ao Pro! Sua assinatura está ativa.", es: "¡Bienvenido a Pro! Tu suscripción está activa." },
+  paymentSuccess: { en: "All set! Your subscription is active.", pt: "Tudo certo! Sua assinatura está ativa.", es: "¡Todo listo! Tu suscripción está activa." },
 
   // PWA install prompt
   installTitle: { en: "Install Lytli on your phone", pt: "Instale o Lytli no seu celular", es: "Instala Lytli en tu celular" },
@@ -725,12 +765,6 @@ const dict = {
   },
   // Account screen
   openAccount: { en: "Open my account", pt: "Abrir minha conta", es: "Abrir mi cuenta" },
-  freePlanLabel: { en: "Free plan", pt: "Plano gratuito", es: "Plan gratuito" },
-  freePlanHint: {
-    en: "Get more AI sessions and family seats with Pro.",
-    pt: "Tenha mais sessões de IA e vagas para a família com o Pro.",
-    es: "Obtén más sesiones de IA y lugares para la familia con Pro.",
-  },
   trialDaysLeft: { en: "{n} days left in your free trial", pt: "Faltam {n} dias de teste grátis", es: "Quedan {n} días de prueba gratis" },
   trialOneDayLeft: { en: "1 day left in your free trial", pt: "Falta 1 dia de teste grátis", es: "Queda 1 día de prueba gratis" },
   cancelFailed: {

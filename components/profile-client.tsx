@@ -7,7 +7,6 @@ import { LanguageToggle } from "@/components/language-toggle"
 import { LogoutButton } from "@/components/logout-button"
 import { SectionLabel } from "@/components/lytli-ui"
 import { saveCheckin } from "@/app/actions/wellness"
-import { FREE_SESSION_LIMIT } from "@/lib/subscription"
 
 function Slider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   const pct = ((value - 1) / 4) * 100
@@ -35,8 +34,7 @@ export function ProfileClient({
   recipientAge,
   relationship,
   conditions,
-  pro,
-  sessionsRemaining,
+  trialing,
   familySeats,
   familySeatsUsed,
   latest,
@@ -46,8 +44,7 @@ export function ProfileClient({
   recipientAge: number | null
   relationship: string | null
   conditions: string[]
-  pro: boolean
-  sessionsRemaining: number | null
+  trialing: boolean
   familySeats: number
   familySeatsUsed: number
   latest: { mood: number; energy: number; stress: number; sleep: number } | null
@@ -126,19 +123,13 @@ export function ProfileClient({
         <div className="flex items-center justify-between border-b border-border py-2.5">
           <span className="text-[15px] text-foreground">{t("plan")}</span>
           <span className="text-[15px] font-medium text-green-dark">
-            {pro ? t("currentPlanPro") : t("currentPlanFree")}
-          </span>
-        </div>
-        <div className="flex items-center justify-between border-b border-border py-2.5">
-          <span className="text-[15px] text-foreground">{t("familyCircleSeats")}</span>
-          <span className="text-[15px] font-medium text-green-dark">
-            {familySeatsUsed} {t("of")} {familySeats} {t("seats")}
+            {trialing ? t("trialing") : t("subscriptionActive")}
           </span>
         </div>
         <div className="flex items-center justify-between py-2.5">
-          <span className="text-[15px] text-foreground">{t("sessionsLeft")}</span>
+          <span className="text-[15px] text-foreground">{t("familyCircleSeats")}</span>
           <span className="text-[15px] font-medium text-green-dark">
-            {pro ? "∞" : `${sessionsRemaining ?? 0} ${t("of")} ${FREE_SESSION_LIMIT}`}
+            {familySeatsUsed} {t("of")} {familySeats} {t("seats")}
           </span>
         </div>
       </div>
