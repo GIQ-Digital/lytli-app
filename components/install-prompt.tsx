@@ -76,7 +76,7 @@ export function InstallPrompt() {
   if (!target) return null
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-40 mx-auto w-full max-w-[390px] px-4">
+    <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-[480px] px-4">
       <section
         role="dialog"
         aria-labelledby="install-title"
@@ -98,7 +98,7 @@ export function InstallPrompt() {
             <h2 id="install-title" className="text-[15px] font-semibold leading-snug text-foreground text-balance">
               {t("installTitle")}
             </h2>
-            <p id="install-body" className="text-[13px] leading-relaxed text-body text-pretty">
+            <p id="install-body" className="text-[15px] leading-relaxed text-body text-pretty">
               {t("installBody")}
             </p>
           </div>
@@ -110,7 +110,7 @@ export function InstallPrompt() {
           <button
             type="button"
             onClick={dismiss}
-            className="flex-1 rounded-xl px-4 py-2.5 text-[14px] font-medium text-green-dark hover:bg-mint"
+            className="flex-1 rounded-xl px-4 py-2.5 text-[16px] font-medium text-green-dark hover:bg-mint"
           >
             {t("installNotNow")}
           </button>
@@ -118,7 +118,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={done}
-              className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-[14px] font-semibold text-primary-foreground hover:opacity-90"
+              className="flex-1 rounded-xl bg-coral px-4 py-2.5 text-[16px] font-bold text-coral-foreground hover:opacity-90"
             >
               {t("installGotIt")}
             </button>
@@ -126,7 +126,7 @@ export function InstallPrompt() {
             <button
               type="button"
               onClick={install}
-              className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-[14px] font-semibold text-primary-foreground hover:opacity-90"
+              className="flex-1 rounded-xl bg-coral px-4 py-2.5 text-[16px] font-bold text-coral-foreground hover:opacity-90"
             >
               {t("installButton")}
             </button>

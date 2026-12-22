@@ -21,7 +21,7 @@ const STEPS: Record<InstallTarget, { icon: LucideIcon; text: TKey }[]> = {
 export function InstallSteps({ target }: { target: InstallTarget }) {
   const { t } = useLanguage()
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-mint p-3 text-[14px] leading-snug text-green-darker">
+    <div className="flex flex-col gap-2 rounded-xl bg-mint p-3 text-[16px] leading-snug text-green-darker">
       <ol className="flex flex-col gap-2.5">
         {STEPS[target].map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-start gap-2.5">
@@ -30,7 +30,7 @@ export function InstallSteps({ target }: { target: InstallTarget }) {
           </li>
         ))}
       </ol>
-      {target === "ios" && <p className="text-xs">{t("installIosSignIn")}</p>}
+      {target === "ios" && <p className="text-[13px]">{t("installIosSignIn")}</p>}
     </div>
   )
 }

@@ -69,17 +69,17 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
       : t("renews")
 
   return (
-    <div className="min-h-full px-5 pb-8 pt-4">
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <div>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1">
           <Link
             href="/profile"
             aria-label={t("cancel")}
-            className="-ml-1 flex h-8 w-8 items-center justify-center rounded-full text-green-dark hover:bg-green-light"
+            className="-ml-3 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-xl font-semibold text-foreground">{t("managePlan")}</h1>
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">{t("managePlan")}</h1>
         </div>
         <LanguageToggle variant="pills" />
       </header>
@@ -88,17 +88,17 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
         <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-green-dark">Lytli Pro</p>
+              <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">Lytli Pro</p>
               <p className="mt-1 text-lg font-semibold text-foreground">
                 {REGION_PRICES[region].amount[lang]}
               </p>
             </div>
-            <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+            <span className="rounded-full bg-primary px-3 py-1 text-[13px] font-medium text-primary-foreground">
               {statusLabel}
             </span>
           </div>
           {periodEnd && (
-            <p className="mt-3 text-xs text-green-dark">
+            <p className="mt-3 text-[13px] text-muted-foreground">
               {periodLabel} · {periodEnd}
             </p>
           )}
@@ -109,7 +109,7 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
           <h2 id="pricing-title" className="text-base font-semibold text-foreground text-balance">
             {t("regionalPricingTitle")}
           </h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-green-dark text-pretty">
+          <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground text-pretty">
             {t("regionalPricingNote")}
           </p>
 
@@ -130,18 +130,18 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
                       {REGION_PRICES[r].flag}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{t(REGION_LABEL_KEY[r])}</p>
+                      <p className="text-[16px] font-semibold text-foreground">{t(REGION_LABEL_KEY[r])}</p>
                       <p className="mt-0.5 text-[15px] font-medium text-foreground">
                         {REGION_PRICES[r].amount[lang]}
                       </p>
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[11px] font-medium text-green-darker">
+                    <span className="whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[13px] font-medium text-muted-foregrounder">
                       {t("freeTrialBadge")}
                     </span>
                     {isCurrent && (
-                      <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary-foreground">
+                      <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[13px] font-medium uppercase tracking-wide text-primary-foreground">
                         {t("yourRegion")}
                       </span>
                     )}
@@ -162,7 +162,7 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="flex w-full items-center justify-center rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className="flex w-full items-center justify-center rounded-full bg-coral py-4 text-[16px] font-bold text-coral-foreground transition-opacity hover:opacity-90"
           >
             {t("startFreeTrial")}
           </button>
@@ -179,14 +179,14 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
             type="button"
             onClick={handleCancel}
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-border py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-border py-3 text-[16px] font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60"
           >
             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("cancelSubscription")}
           </button>
         )}
         {cancelError && (
-          <p role="alert" className="mt-2 text-center text-xs text-destructive">
+          <p role="alert" className="mt-2 text-center text-[13px] text-destructive">
             {t("cancelFailed")}
           </p>
         )}
@@ -198,10 +198,10 @@ export function BillingClient({ subscription, region }: { subscription: Sub; reg
 function PerkList({ title, perks }: { title: string; perks: string[] }) {
   return (
     <>
-      <p className="mt-4 text-[11px] font-medium uppercase tracking-wide text-green-dark first:mt-0">{title}</p>
+      <p className="mt-4 text-[13px] font-medium uppercase tracking-wide text-muted-foreground first:mt-0">{title}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {perks.map((perk) => (
-          <li key={perk} className="flex items-start gap-2 text-[13px] text-foreground">
+          <li key={perk} className="flex items-start gap-2 text-[15px] text-foreground">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span className="leading-relaxed">{perk}</span>
           </li>
