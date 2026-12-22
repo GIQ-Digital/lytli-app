@@ -10,21 +10,12 @@ export { stripe }
 
 export const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET
 
-// Price IDs are public identifiers (not secrets); env vars override the defaults.
-// A yearly plan is only offered in the regions whose yearly price ID is set.
-const PRICE_IDS: Record<PriceRegion, Record<BillingInterval, string | undefined>> = {
-  international: {
-    month: process.env.STRIPE_PRICE_ID_USD || "price_1UIhs5AF2CmMVQpXhyai7oSq",
-    year: process.env.STRIPE_PRICE_ID_USD_YEAR,
-  },
-  brasil: {
-    month: process.env.STRIPE_PRICE_ID_BRL || "price_1UIiKTAF2CmMVQpXDHSZP32t",
-    year: process.env.STRIPE_PRICE_ID_BRL_YEAR,
-  },
-  americas: {
-    month: process.env.STRIPE_PRICE_ID_LATAM || "price_1UIiKTAF2CmMVQpX2nfI2OT6",
-    year: process.env.STRIPE_PRICE_ID_LATAM_YEAR,
-  },
+// Live prices of the "Lytli Pro" product. Price IDs are public identifiers, not secrets.
+// A yearly plan is only offered in the regions that have a yearly price here.
+const PRICE_IDS: Record<PriceRegion, Partial<Record<BillingInterval, string>>> = {
+  international: { month: "price_1U2HioPN63tQbp4STZjX1RwQ" },
+  brasil: { month: "price_1U2HioPN63tQbp4Sb6XWj5CG" },
+  americas: { month: "price_1U2HioPN63tQbp4SywWvQ6TX" },
 }
 
 export function getPriceId(region: PriceRegion, interval: BillingInterval) {
