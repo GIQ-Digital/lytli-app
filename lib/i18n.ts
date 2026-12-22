@@ -89,6 +89,16 @@ const dict = {
     pt: "Não foi possível entrar. Confira seu email e senha e tente novamente.",
     es: "No pudimos iniciar sesión. Revisa tu email y contraseña e inténtalo de nuevo.",
   },
+  googleCancelled: {
+    en: "Google sign-in was cancelled. Try again when you're ready.",
+    pt: "O login com Google foi cancelado. Tente de novo quando quiser.",
+    es: "Se canceló el inicio con Google. Inténtalo de nuevo cuando quieras.",
+  },
+  googleReturnError: {
+    en: "We couldn't finish signing you in. Please try again.",
+    pt: "Não conseguimos concluir seu acesso. Tente de novo.",
+    es: "No pudimos completar tu acceso. Inténtalo de nuevo.",
+  },
   googleAuthError: {
     en: "Google sign-in isn't available right now. Try another option.",
     pt: "O login com Google não está disponível agora. Tente outra opção.",
