@@ -63,7 +63,10 @@ async function updateBySubscription(
     })
 }
 
-async function handleSubscriptionUpdated(sub: Stripe.Subscription) {
+async function syncSubscription(subscriptionId: string) {
+  // Events can arrive out of order, so the state comes from Stripe and not from the event. A late
+  // "created" event still says "incomplete" and would lock out someone who has already paid.
+  const sub = await stripe.subscriptions.retrieve(subscriptionId)
   await updateBySubscription(sub, {
     plan: PRO_STATUSES.has(sub.status) ? "pro" : "free",
     status: sub.status,
@@ -114,7 +117,7 @@ export async function POST(request: Request) {
       // "created" covers a customer who paid and closed the app before it confirmed the checkout.
       case "customer.subscription.created":
       case "customer.subscription.updated":
-        await handleSubscriptionUpdated(event.data.object)
+        await syncSubscription(event.data.object.id)
         break
       case "customer.subscription.deleted":
         await handleSubscriptionDeleted(event.data.object)
