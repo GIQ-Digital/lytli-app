@@ -1,19 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
+import { ArrowLeft, MailCheck } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageToggle } from "@/components/language-toggle"
-import { LytliLogo } from "@/components/lytli-logo"
+import { outlineButtonClass, primaryButtonClass } from "@/components/lytli-ui"
+import { Field, inputClass } from "@/components/sheet-modal"
 import { authClient } from "@/lib/auth-client"
+import type { TKey } from "@/lib/i18n"
 import { INVITE_COOKIE, inviteAcceptPath } from "@/lib/invite"
 
 const DEFAULT_CALLBACK_URL = "/home"
-
-const inputClass =
-  "w-full rounded-xl border border-border bg-card px-4 py-3.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring/40"
-const primaryButtonClass =
-  "w-full rounded-full bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-[#1f7a52] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 
 function GoogleIcon() {
   return (
@@ -38,32 +36,36 @@ function GoogleIcon() {
   )
 }
 
-function Divider({ label }: { label: string }) {
-  return (
-    <div className="my-5 flex items-center gap-3" role="separator">
-      <span className="h-px flex-1 bg-border" />
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="h-px flex-1 bg-border" />
-    </div>
-  )
-}
-
 function rememberInvite(code: string | null) {
   if (!code) return
   document.cookie = `${INVITE_COOKIE}=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`
 }
 
-export function LoginForm({ invite = null }: { invite?: string | null }) {
+type View = "welcome" | "sign-up" | "sign-in" | "magic"
+
+export function LoginForm({ invite = null, authError = null }: { invite?: string | null; authError?: string | null }) {
   const { t } = useLanguage()
   const CALLBACK_URL = invite ? inviteAcceptPath(invite) : DEFAULT_CALLBACK_URL
-  const [mode, setMode] = useState<"password" | "magic">("password")
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [view, setView] = useState<View>("welcome")
+  const isSignUp = view === "sign-up"
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<TKey | null>(
+    authError ? (authError === "access_denied" ? "googleCancelled" : "googleReturnError") : null,
+  )
+
+  // Coming back from Google with the browser's Back button restores the page as it was
+  // left, with the Google button still disabled.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) setGoogleLoading(false)
+    }
+    window.addEventListener("pageshow", reset)
+    return () => window.removeEventListener("pageshow", reset)
+  }, [])
 
   const legal = t("loginLegal")
   const [beforeTerms, rest] = legal.split("{terms}")
@@ -76,11 +78,12 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: CALLBACK_URL,
+      errorCallbackURL: invite ? `/login?invite=${encodeURIComponent(invite)}` : "/login",
     })
     if (error) {
       console.log("[v0] Google sign-in failed:", error.message)
       setGoogleLoading(false)
-      setError(t("googleAuthError"))
+      setError("googleAuthError")
     }
   }
 
@@ -104,7 +107,7 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
         })
     if (error) {
       setLoading(false)
-      setError(t("passwordAuthError"))
+      setError("passwordAuthError")
       return
     }
     window.location.href = CALLBACK_URL
@@ -121,161 +124,183 @@ export function LoginForm({ invite = null }: { invite?: string | null }) {
     })
     setLoading(false)
     if (error) {
-      setError(t("magicError"))
+      setError("magicError")
       return
     }
     setSent(true)
   }
 
-  function switchMode(next: "password" | "magic") {
+  function show(next: View) {
     setError(null)
-    setMode(next)
+    setSent(false)
+    setView(next)
   }
 
-  return (
-    <div className="flex min-h-dvh flex-col items-center bg-card px-6 pb-10 pt-14">
-      <div className="mb-8 flex w-full justify-end">
-        <LanguageToggle variant="dropdown" />
-      </div>
+  const errorMessage = error && (
+    <p role="alert" className="mb-3 text-[14px] leading-snug text-destructive">
+      {t(error)}
+    </p>
+  )
 
-      <LytliLogo size={64} className="mb-4" />
-      <h1 className="mb-1 text-[28px] font-semibold text-primary">Lytli</h1>
-      <p className="mb-10 text-sm text-muted-foreground">{t("tagline")}</p>
+  const legalNote = (
+    <p className="mt-4 text-center text-[13px] leading-snug text-muted-foreground">
+      {beforeTerms}
+      <Link href="/terms" className="text-primary underline">
+        {t("termsOfService")}
+      </Link>
+      {betweenLinks}
+      <Link href="/privacy" className="text-primary underline">
+        {t("privacyPolicy")}
+      </Link>
+      {afterPrivacy}
+    </p>
+  )
 
-      <div className="w-full">
-        {sent ? (
-          <div className="flex flex-col items-center rounded-2xl border border-mint-border bg-mint px-6 py-8 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground">
-              ✓
-            </div>
-            <p className="text-sm leading-relaxed text-green-darker">{t("magicSent")}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{email}</p>
-            <button
-              type="button"
-              onClick={() => setSent(false)}
-              className="mt-5 text-sm font-medium text-primary underline cursor-pointer"
-            >
-              {t("useAnotherEmail")}
-            </button>
+  if (view === "welcome") {
+    return (
+      <div className="flex min-h-dvh flex-col bg-background">
+        <div className="relative min-h-[220px] flex-1 overflow-hidden bg-primary">
+          <WelcomeArt />
+          <div className="relative flex items-center justify-between px-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
+            <span className="text-2xl font-extrabold tracking-tight text-primary-foreground">lytli</span>
+            <LanguageToggle variant="dropdown" />
           </div>
-        ) : mode === "magic" ? (
-          <>
-            <form onSubmit={handleMagicLink}>
-              <label htmlFor="magic-email" className="mb-1.5 block text-[13px] font-medium text-foreground">
-                {t("signInWithEmail")}
-              </label>
-              <input
-                id="magic-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("emailPlaceholder")}
-                className={`mb-3 ${inputClass}`}
-              />
-              {error && <p className="mb-3 text-xs text-destructive">{error}</p>}
-              <button type="submit" disabled={loading || !email} className={primaryButtonClass}>
-                {loading ? t("sending") : t("sendMagicLink")}
-              </button>
-            </form>
-            <button
-              type="button"
-              onClick={() => switchMode("password")}
-              className="mt-4 w-full text-center text-sm font-medium text-primary underline cursor-pointer"
-            >
-              {t("backToPassword")}
+        </div>
+
+        <div className="shrink-0 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7">
+          <h1 className="text-[38px] font-extrabold leading-[1.05] tracking-tight text-foreground text-balance">
+            {t("tagline")}
+          </h1>
+          <p className="mb-5 mt-2.5 text-[17px] leading-normal text-muted-foreground">{t("welcomePitch")}</p>
+          {errorMessage}
+          <div className="flex flex-col gap-2.5">
+            <button type="button" onClick={() => show("sign-up")} className={primaryButtonClass}>
+              {t("createMyAccount")}
             </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={handleGoogle}
-              disabled={googleLoading}
-              className="flex w-full items-center justify-center gap-3 rounded-full border border-border bg-card py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
+            <button type="button" onClick={handleGoogle} disabled={googleLoading} className={outlineButtonClass}>
               <GoogleIcon />
               {googleLoading ? t("signingIn") : t("continueGoogle")}
             </button>
+            <button type="button" onClick={() => show("sign-in")} className={textButtonClass}>
+              {t("alreadyHaveAccount")}
+            </button>
+          </div>
+          {legalNote}
+        </div>
+      </div>
+    )
+  }
 
-            <Divider label={t("authOr")} />
+  return (
+    <div className="flex min-h-dvh flex-col bg-background px-6 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+      <button
+        type="button"
+        aria-label={t("back")}
+        onClick={() => show(view === "magic" ? "sign-in" : "welcome")}
+        className="-ml-3 flex h-12 w-12 items-center justify-center rounded-full text-foreground hover:bg-muted cursor-pointer"
+      >
+        <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+      </button>
 
-            <form onSubmit={handlePassword}>
-              <label htmlFor="auth-email" className="mb-1.5 block text-[13px] font-medium text-foreground">
-                {t("signInWithEmail")}
-              </label>
+      {sent ? (
+        <div className="mt-6">
+          <MailCheck className="h-10 w-10 text-primary" aria-hidden="true" />
+          <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-foreground">{t("magicSent")}</h1>
+          <p className="mt-2 break-words text-[16px] text-muted-foreground">{email}</p>
+          <button type="button" onClick={() => setSent(false)} className={`mt-6 ${outlineButtonClass}`}>
+            {t("useAnotherEmail")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <h1 className="mb-6 mt-4 text-[30px] font-extrabold leading-[1.1] tracking-tight text-foreground text-balance">
+            {view === "magic" ? t("signInByLink") : isSignUp ? t("createMyAccount") : t("signInButton")}
+          </h1>
+
+          <form onSubmit={view === "magic" ? handleMagicLink : handlePassword}>
+            <Field label={t("emailLabel")}>
               <input
-                id="auth-email"
                 type="email"
                 required
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("emailPlaceholder")}
-                className={`mb-3 ${inputClass}`}
+                className={inputClass}
               />
-              <label htmlFor="auth-password" className="mb-1.5 block text-[13px] font-medium text-foreground">
-                {t("passwordLabel")}
-              </label>
-              <input
-                id="auth-password"
-                type="password"
-                required
-                minLength={8}
-                autoComplete={isSignUp ? "new-password" : "current-password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("passwordPlaceholder")}
-                className={`mb-3 ${inputClass}`}
-              />
-              {error && <p className="mb-3 text-xs text-destructive">{error}</p>}
-              <button
-                type="submit"
-                disabled={loading || !email || password.length < 8}
-                className={primaryButtonClass}
-              >
-                {loading ? t("signingIn") : isSignUp ? t("createAccountButton") : t("signInButton")}
+            </Field>
+            {view !== "magic" && (
+              <Field label={t("passwordLabel")}>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("passwordPlaceholder")}
+                  className={inputClass}
+                />
+              </Field>
+            )}
+            {errorMessage}
+            <button
+              type="submit"
+              disabled={loading || !email || (view !== "magic" && password.length < 8)}
+              className={`mt-2 ${primaryButtonClass}`}
+            >
+              {view === "magic"
+                ? loading
+                  ? t("sending")
+                  : t("sendMagicLink")
+                : loading
+                  ? t("signingIn")
+                  : isSignUp
+                    ? t("createAccountButton")
+                    : t("signInButton")}
+            </button>
+          </form>
+
+          <div className="mt-3 flex flex-col">
+            {view === "sign-in" && (
+              <button type="button" onClick={() => show("magic")} className={textButtonClass}>
+                {t("signInByLink")}
               </button>
-            </form>
-
+            )}
             <button
               type="button"
-              onClick={() => {
-                setError(null)
-                setIsSignUp((v) => !v)
-              }}
-              className="mt-4 w-full text-center text-sm font-medium text-primary cursor-pointer hover:underline"
+              onClick={() => show(view === "sign-in" ? "sign-up" : "sign-in")}
+              className={textButtonClass}
             >
-              {isSignUp ? t("haveAccountAlready") : t("noAccountYet")}
+              {view === "magic" ? t("backToPassword") : isSignUp ? t("haveAccountAlready") : t("noAccountYet")}
             </button>
+          </div>
+          {legalNote}
+        </>
+      )}
 
-            <Divider label={t("orUseMagicLink")} />
-
-            <button
-              type="button"
-              onClick={() => switchMode("magic")}
-              className="w-full rounded-full border border-primary py-3.5 text-sm font-medium text-primary transition-colors hover:bg-mint cursor-pointer"
-            >
-              {t("sendMagicLink")}
-            </button>
-          </>
-        )}
-
-        <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-          {beforeTerms}
-          <Link href="/terms" className="text-green-dark underline">
-            {t("termsOfService")}
-          </Link>
-          {betweenLinks}
-          <Link href="/privacy" className="text-green-dark underline">
-            {t("privacyPolicy")}
-          </Link>
-          {afterPrivacy}
-        </p>
-      </div>
-
-      <p className="mt-auto pt-8 text-xs text-muted-foreground">{t("giqProduct")}</p>
+      <p className="mt-auto pt-8 text-center text-[13px] text-muted-foreground">{t("giqProduct")}</p>
     </div>
+  )
+}
+
+const textButtonClass =
+  "flex min-h-11 w-full items-center justify-center text-center text-[16px] font-bold text-primary cursor-pointer"
+
+/** The drop of the Lytli logo, nested. */
+function WelcomeArt() {
+  const drop =
+    "M100 46 C75 46 54 67 54 91 C54 114 70 130 100 158 C130 130 146 114 146 91 C146 67 125 46 100 46 Z"
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="46 40 100 122"
+      preserveAspectRatio="xMidYMax meet"
+      className="absolute inset-x-0 bottom-0 left-[12%] h-[92%] w-full"
+    >
+      <path d={drop} fill="#f08060" />
+      <path d={drop} fill="#f9b49f" transform="translate(35.3 55.8) scale(0.647)" />
+      <path d={drop} fill="#ffffff" transform="translate(67.6 106.8) scale(0.324)" />
+    </svg>
   )
 }

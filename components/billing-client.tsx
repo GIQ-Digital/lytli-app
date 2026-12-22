@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { useTimeZone } from "@/components/time-zone-provider"
 import { LanguageToggle } from "@/components/language-toggle"
+import { primaryButtonClass } from "@/components/lytli-ui"
 import { ProCheckout } from "@/components/pro-checkout"
 import { cancelSubscriptionAtPeriodEnd } from "@/app/actions/account"
 import { formatPrice, REGION_PRICES, type BillingInterval, type PriceRegion } from "@/lib/pricing"
@@ -79,17 +80,17 @@ export function BillingClient({
       : t("renews")
 
   return (
-    <div className="min-h-full px-5 pb-8 pt-4">
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <div>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1">
           <Link
             href={locked ? "/account" : "/home"}
             aria-label={locked ? t("openAccount") : t("back")}
-            className="-ml-1 flex h-8 w-8 items-center justify-center rounded-full text-green-dark hover:bg-green-light"
+            className="-ml-3 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-xl font-semibold text-foreground">{t("managePlan")}</h1>
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">{t("managePlan")}</h1>
         </div>
         <LanguageToggle variant="pills" />
       </header>
@@ -98,7 +99,7 @@ export function BillingClient({
         <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-green-dark">
+              <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
                 {t("yourSubscription")}
               </p>
               <p className="mt-1 text-lg font-semibold text-foreground">
@@ -107,12 +108,12 @@ export function BillingClient({
                   : "Lytli"}
               </p>
             </div>
-            <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+            <span className="rounded-full bg-primary px-3 py-1 text-[13px] font-medium text-primary-foreground">
               {statusLabel}
             </span>
           </div>
           {periodEnd && (
-            <p className="mt-3 text-xs text-green-dark">
+            <p className="mt-3 text-[13px] text-muted-foreground">
               {periodLabel} · {periodEnd}
             </p>
           )}
@@ -129,7 +130,7 @@ export function BillingClient({
                   ? t("trialOneDayLeft")
                   : t("trialDaysLeft").replace("{n}", String(trialDaysLeft))}
           </h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-green-dark text-pretty">
+          <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground text-pretty">
             {locked ? t("subscribeToContinue") : t("subscribeEarlyNote")}
           </p>
 
@@ -149,7 +150,7 @@ export function BillingClient({
                   )}
                 >
                   <span>
-                    <span className="block text-sm font-semibold text-foreground">
+                    <span className="block text-[16px] font-semibold text-foreground">
                       {t(option === "year" ? "planYearly" : "planMonthly")}
                     </span>
                     <span className="mt-0.5 block text-[15px] font-medium text-foreground">
@@ -158,7 +159,7 @@ export function BillingClient({
                     </span>
                   </span>
                   {option === "year" && yearlySaving > 0 && (
-                    <span className="shrink-0 whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[11px] font-medium text-green-darker">
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-mint px-2.5 py-1 text-[13px] font-medium text-green-darker">
                       {t("yearlySaving").replace("{n}", String(yearlySaving))}
                     </span>
                   )}
@@ -178,7 +179,7 @@ export function BillingClient({
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="flex w-full items-center justify-center rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className={primaryButtonClass}
           >
             {t("subscribeNow")}
           </button>
@@ -195,14 +196,14 @@ export function BillingClient({
             type="button"
             onClick={handleCancel}
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-border py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-border py-3 text-[16px] font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60"
           >
             {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("cancelSubscription")}
           </button>
         )}
         {cancelError && (
-          <p role="alert" className="mt-2 text-center text-xs text-destructive">
+          <p role="alert" className="mt-2 text-center text-[13px] text-destructive">
             {t("cancelFailed")}
           </p>
         )}
@@ -214,10 +215,10 @@ export function BillingClient({
 function PerkList({ title, perks }: { title: string; perks: string[] }) {
   return (
     <>
-      <p className="mt-4 text-[11px] font-medium uppercase tracking-wide text-green-dark first:mt-0">{title}</p>
+      <p className="mt-4 text-[13px] font-medium uppercase tracking-wide text-muted-foreground first:mt-0">{title}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {perks.map((perk) => (
-          <li key={perk} className="flex items-start gap-2 text-[13px] text-foreground">
+          <li key={perk} className="flex items-start gap-2 text-[15px] text-foreground">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span className="leading-relaxed">{perk}</span>
           </li>

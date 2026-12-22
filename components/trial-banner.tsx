@@ -13,10 +13,10 @@ export function TrialBanner({ daysLeft }: { daysLeft: number }) {
   return (
     <Link
       href="/billing"
-      className="flex items-center justify-between gap-3 border-b border-mint-border bg-mint px-4 py-2 text-xs text-green-darker"
+      className="flex shrink-0 items-center justify-between gap-3 bg-muted px-5 pb-1 pt-[max(0.25rem,env(safe-area-inset-top))] text-[15px] text-foreground"
     >
       <span>{daysLeft === 1 ? t("trialOneDayLeft") : t("trialDaysLeft").replace("{n}", String(daysLeft))}</span>
-      <span className="shrink-0 font-semibold underline">{t("subscribeNow")}</span>
+      <span className="flex h-11 shrink-0 items-center font-bold underline">{t("subscribeNow")}</span>
     </Link>
   )
 }

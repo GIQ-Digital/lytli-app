@@ -26,7 +26,7 @@ export default async function HomePage() {
         recipientName={recipient?.name ?? "—"}
         doses={doses}
         tasks={tasks}
-        nextAppt={appts[0] ?? null}
+        appointments={appts}
         careProfileId={recipient?.id ?? null}
         patientStatus={patientStatus}
       />

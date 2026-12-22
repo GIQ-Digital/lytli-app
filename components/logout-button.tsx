@@ -26,7 +26,7 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card py-3.5 text-sm font-medium text-destructive transition-colors hover:bg-muted disabled:opacity-50 cursor-pointer"
+      className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card py-3.5 text-[16px] font-medium text-destructive transition-colors hover:bg-muted disabled:opacity-50 cursor-pointer"
     >
       <LogOut className="h-4 w-4" />
       {loading ? t("signingIn") : t("signOut")}

@@ -1,4 +1,4 @@
-const VERSION = "lytli-v1"
+const VERSION = "lytli-v2"
 const STATIC_CACHE = `${VERSION}-static`
 const OFFLINE_URL = "/offline.html"
 

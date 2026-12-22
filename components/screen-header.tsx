@@ -1,36 +1,32 @@
 "use client"
 
-import Link from "next/link"
-import { LanguageToggle } from "@/components/language-toggle"
+import { Plus } from "lucide-react"
 
 export function ScreenHeader({
   title,
   sub,
-  subClassName = "text-green-dark",
+  action,
 }: {
   title: string
   sub?: string
-  subClassName?: string
+  action?: { label: string; onClick: () => void }
 }) {
   return (
-    <header className="mb-4 flex items-start justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">{title}</h1>
-        {sub && <p className={`mt-0.5 text-xs ${subClassName}`}>{sub}</p>}
+    <header className="mb-5 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-tight text-foreground">{title}</h1>
+        {sub && <p className="mt-1 text-[15px] text-muted-foreground first-letter:uppercase">{sub}</p>}
       </div>
-      <LanguageToggle variant="pills" />
+      {action && (
+        <button
+          type="button"
+          aria-label={action.label}
+          onClick={action.onClick}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer"
+        >
+          <Plus className="h-6 w-6" aria-hidden="true" />
+        </button>
+      )}
     </header>
-  )
-}
-
-export function Avatar({ initials, href = "/profile" }: { initials: string; href?: string }) {
-  return (
-    <Link
-      href={href}
-      aria-label="Profile"
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-[13px] font-medium text-primary-foreground"
-    >
-      {initials}
-    </Link>
   )
 }

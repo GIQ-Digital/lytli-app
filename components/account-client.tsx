@@ -5,8 +5,9 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ChevronRight, KeyRound, Loader2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { InstallAppRow } from "@/components/install-app-row"
 import { LanguageToggle } from "@/components/language-toggle"
-import { SectionLabel } from "@/components/lytli-ui"
+import { primaryButtonClass, SectionLabel } from "@/components/lytli-ui"
 import { SheetModal, Field, inputClass } from "@/components/sheet-modal"
 import { LogoutButton } from "@/components/logout-button"
 import { NotificationsToggle } from "@/components/notifications-toggle"
@@ -59,16 +60,16 @@ export function AccountClient({
 
   return (
     <div>
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1">
           <Link
             href="/home"
             aria-label={t("back")}
-            className="-ml-1 flex h-8 w-8 items-center justify-center rounded-full text-green-dark hover:bg-green-light"
+            className="-ml-3 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="font-serif text-2xl font-semibold text-foreground">{t("myAccount")}</h1>
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">{t("myAccount")}</h1>
         </div>
         <LanguageToggle variant="pills" />
       </header>
@@ -76,13 +77,13 @@ export function AccountClient({
       <section className="mb-3.5 flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-base font-semibold text-green-darker"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-base font-semibold text-muted-foregrounder"
         >
           {initials}
         </div>
         <div className="min-w-0">
           {name && <p className="truncate text-[15px] font-semibold text-foreground">{name}</p>}
-          <p className="truncate text-[13px] text-muted-foreground">{email}</p>
+          <p className="truncate text-[15px] text-muted-foreground">{email}</p>
         </div>
       </section>
 
@@ -90,7 +91,7 @@ export function AccountClient({
       <section className="mb-3.5 mt-2 rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-foreground">
+            <p className="text-[16px] font-semibold text-foreground">
               {plan === "ended"
                 ? t("noSubscription")
                 : plan === "trial" && trialDaysLeft !== null
@@ -100,7 +101,7 @@ export function AccountClient({
                   : t("subscriptionActive")}
             </p>
             {cancelAtPeriodEnd && plan !== "ended" && (
-              <p className="mt-0.5 text-xs text-muted-foreground">{t("willCancel")}</p>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">{t("willCancel")}</p>
             )}
           </div>
         </div>
@@ -108,14 +109,15 @@ export function AccountClient({
           href="/billing"
           className={
             canCancel
-              ? "mt-3 block text-[13px] font-medium text-primary underline"
-              : "mt-3 flex w-full items-center justify-center rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              ? "mt-3 block text-[15px] font-medium text-primary underline"
+              : `mt-3 ${primaryButtonClass}`
           }
         >
           {canCancel ? t("managePlan") : t("subscribeNow")}
         </Link>
       </section>
 
+      <InstallAppRow />
         <NotificationsToggle />
         <FamilyUpdatesToggle initialEnabled={familyUpdates} />
 
@@ -123,27 +125,27 @@ export function AccountClient({
         <button
           type="button"
           onClick={() => setPasswordOpen(true)}
-          className="flex w-full items-center gap-3 border-b border-mint py-3.5 text-left text-[13px] font-medium text-foreground cursor-pointer"
+          className="flex w-full items-center gap-3 border-b border-border py-3.5 text-left text-[15px] font-medium text-foreground cursor-pointer"
         >
-          <KeyRound className="h-4 w-4 text-green-dark" />
+          <KeyRound className="h-4 w-4 text-muted-foreground" />
           <span className="flex-1">{t("changePassword")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
         <Link
           href="/profile"
-          className="flex items-center gap-3 border-b border-mint py-3.5 text-[13px] font-medium text-foreground"
+          className="flex items-center gap-3 border-b border-border py-3.5 text-[15px] font-medium text-foreground"
         >
           <span className="flex-1">{t("profileAndCheckin")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>
         <Link
           href="/privacy"
-          className="flex items-center gap-3 border-b border-mint py-3.5 text-[13px] font-medium text-foreground"
+          className="flex items-center gap-3 border-b border-border py-3.5 text-[15px] font-medium text-foreground"
         >
           <span className="flex-1">{t("privacyPolicy")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>
-        <Link href="/terms" className="flex items-center gap-3 py-3.5 text-[13px] font-medium text-foreground">
+        <Link href="/terms" className="flex items-center gap-3 py-3.5 text-[15px] font-medium text-foreground">
           <span className="flex-1">{t("termsOfService")}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </Link>
@@ -157,14 +159,14 @@ export function AccountClient({
             type="button"
             onClick={handleCancel}
             disabled={cancelling}
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[13px] font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-medium text-destructive transition-colors hover:bg-destructive/5 disabled:opacity-60 cursor-pointer"
           >
             {cancelling && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("cancelSubscription")}
           </button>
         )}
         {cancelError && (
-          <p role="alert" className="text-center text-xs text-destructive">
+          <p role="alert" className="text-center text-[13px] text-destructive">
             {t("cancelFailed")}
           </p>
         )}
@@ -218,11 +220,11 @@ function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose: () => 
     <SheetModal open={open} onClose={close} title={t("changePassword")}>
       {done ? (
         <div>
-          <p className="mb-4 rounded-xl bg-mint p-3 text-[13px] text-green-darker">{t("passwordChanged")}</p>
+          <p className="mb-4 rounded-xl bg-mint p-3 text-[15px] text-muted-foregrounder">{t("passwordChanged")}</p>
           <button
             type="button"
             onClick={close}
-            className="w-full rounded-full bg-primary py-3.5 text-sm font-medium text-primary-foreground cursor-pointer"
+            className="w-full rounded-full bg-coral py-4.5 text-[16px] font-bold text-coral-foreground cursor-pointer"
           >
             {t("installGotIt")}
           </button>
@@ -261,14 +263,14 @@ function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose: () => 
             />
           </Field>
           {error && (
-            <p role="alert" className="mb-3 text-xs text-destructive">
+            <p role="alert" className="mb-3 text-[13px] text-destructive">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 w-full rounded-full bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors disabled:opacity-50 cursor-pointer"
+            className="mt-2 w-full rounded-full bg-coral py-4.5 text-[16px] font-bold text-coral-foreground transition-colors disabled:opacity-50 cursor-pointer"
           >
             {pending ? t("saving") : t("save")}
           </button>

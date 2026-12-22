@@ -1,10 +1,14 @@
 import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
+import { Figtree } from "next/font/google"
 import { headers } from "next/headers"
 import { LanguageProvider } from "@/components/language-provider"
 import { ServiceWorkerRegister } from "@/components/service-worker-register"
+import { CAPTURE_INSTALL_SCRIPT } from "@/lib/install"
 import { resolveRequestLang } from "@/lib/request-lang"
 import "./globals.css"
+
+const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree" })
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -42,7 +46,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#2D9E6B",
+  themeColor: "#0C4A3B",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -56,10 +60,13 @@ export default async function RootLayout({
   const lang = resolveRequestLang(await headers())
 
   return (
-    <html lang={lang} className="bg-background">
-      <body className="antialiased bg-background">
+    <html lang={lang} className={`${figtree.variable} bg-muted`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALL_SCRIPT }} />
+      </head>
+      <body className="antialiased bg-muted">
         <LanguageProvider initialLang={lang}>
-          <div className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-background">
+          <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background">
             {children}
           </div>
         </LanguageProvider>

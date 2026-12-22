@@ -28,16 +28,16 @@ export function SheetModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <button aria-label="Close" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 max-h-[90dvh] w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-t-3xl border border-border bg-card p-5 pb-8 shadow-xl">
+      <div className="relative z-10 max-h-[90dvh] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-t-3xl border border-border bg-card p-5 pb-8 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          <h2 className="text-xl font-bold tracking-tight text-foreground">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         {children}
@@ -55,11 +55,11 @@ export function Field({
 }) {
   return (
     <label className="mb-3 block">
-      <span className="mb-1.5 block text-xs font-medium text-body">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-body">{label}</span>
       {children}
     </label>
   )
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary"
+  "w-full min-h-[52px] rounded-2xl border border-input bg-background px-4 py-3 text-[16px] text-foreground outline-none focus:border-primary"

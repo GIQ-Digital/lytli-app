@@ -4,8 +4,7 @@ import { hasAccess, isSignupTrial, trialDaysLeft } from "@/lib/subscription"
 import { ensureSubscription } from "@/lib/subscription-store"
 import { getUserTimeZone } from "@/lib/user-time-zone"
 import { getTodaySchedule } from "@/app/actions/medications"
-import { EmergencyBanner } from "@/components/emergency-banner"
-import { MedicalDisclaimerBar } from "@/components/medical-disclaimer"
+import { MedicalDisclaimerNote } from "@/components/medical-disclaimer"
 import { BottomNav } from "@/components/bottom-nav"
 import { NotificationContextSync } from "@/components/notification-context-sync"
 import { TrialBanner } from "@/components/trial-banner"
@@ -26,12 +25,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // move when the phone's browser shows or hides its own toolbar.
   return (
     <TimeZoneProvider timeZone={timeZone}>
-      <div className="flex h-dvh flex-col overflow-hidden">
-        <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-          <EmergencyBanner />
-          <MedicalDisclaimerBar />
+      <div className="flex h-dvh flex-col overflow-hidden bg-background">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
           {daysLeft !== null && <TrialBanner daysLeft={daysLeft} />}
-          <main className="px-4 pb-6 pt-4">{children}</main>
+          <main className="flex flex-1 flex-col px-5 pb-5 pt-6">{children}</main>
+          <MedicalDisclaimerNote />
         </div>
         <BottomNav hasMissedDose={doses.some((d) => d.status === "missed")} />
       </div>

@@ -20,18 +20,16 @@ export default function OpengraphImage() {
         }}
       >
         <svg width="240" height="240" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <rect width="200" height="200" rx="44" ry="44" fill="#E85D75" />
+          <rect width="200" height="200" rx="44" ry="44" fill="#F08060" />
           <path
-            d="M100 48 C78 48 58 66 58 90 C58 112 74 126 100 152 C126 126 142 112 142 90 C142 66 122 48 100 48Z"
+            d="M100 46 C75 46 54 67 54 91 C54 114 70 130 100 158 C130 130 146 114 146 91 C146 67 125 46 100 46 Z"
             fill="none"
             stroke="white"
-            strokeWidth="8"
+            strokeWidth="11"
             strokeLinejoin="round"
           />
-          <circle cx="100" cy="165" r="4.5" fill="white" />
-          <circle cx="100" cy="180" r="3" fill="white" />
         </svg>
-        <div style={{ marginTop: 40, fontSize: 88, fontWeight: 700, color: "#2D9E6B" }}>Lytli</div>
+        <div style={{ marginTop: 40, fontSize: 88, fontWeight: 700, color: "#0C4A3B" }}>Lytli</div>
         <div style={{ marginTop: 8, fontSize: 36, color: "#5A6B62" }}>Caregiving made lighter</div>
       </div>
     ),

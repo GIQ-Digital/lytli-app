@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 
 @theme inline {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -36,6 +36,8 @@
   --color-amber-text: var(--amber-text);
   --color-amber-title: var(--amber-title);
   --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-foreground);
+  --color-on-primary-muted: var(--on-primary-muted);
   --color-emergency: var(--emergency);
   --color-emergency-foreground: var(--emergency-foreground);
   --color-disclaimer: var(--disclaimer);
@@ -55,44 +57,46 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
+  --radius: 1rem;
 
-  --background: #f0fbf6;
-  --foreground: #2c2c2a;
+  --background: #ffffff;
+  --foreground: #13251f;
   --card: #ffffff;
-  --card-foreground: #2c2c2a;
+  --card-foreground: #13251f;
   --popover: #ffffff;
-  --popover-foreground: #2c2c2a;
-  --primary: #2d9e6b;
+  --popover-foreground: #13251f;
+  --primary: #0c4a3b;
   --primary-foreground: #ffffff;
-  --secondary: #e8f7f0;
-  --secondary-foreground: #085041;
-  --muted: #f8f9fa;
-  --muted-foreground: #888888;
-  --accent: #e8f7f0;
-  --accent-foreground: #085041;
-  --destructive: #e24b4a;
+  --secondary: #ddf0e7;
+  --secondary-foreground: #0c4a3b;
+  --muted: #f3f6f4;
+  --muted-foreground: #55665f;
+  --accent: #ddf0e7;
+  --accent-foreground: #0c4a3b;
+  --destructive: #a3262a;
   --destructive-foreground: #ffffff;
-  --border: #b8e8d4;
-  --input: #b8e8d4;
-  --ring: #2d9e6b;
+  --border: #dfe6e2;
+  --input: #8fa39a;
+  --ring: #0c4a3b;
 
-  --body: #4a4a5a;
-  --green-dark: #0f6e56;
-  --green-darker: #085041;
-  --mint: #e8f7f0;
-  --mint-border: #9fe1cb;
+  --body: #33463f;
+  --green-dark: #0c4a3b;
+  --green-darker: #0c4a3b;
+  --mint: #f3f6f4;
+  --mint-border: #dfe6e2;
   --amber: #faeeda;
   --amber-border: #fac775;
   --amber-text: #633806;
   --amber-title: #412402;
   --coral: #f08060;
+  --coral-foreground: #3b140a;
+  --on-primary-muted: #c5ddd3;
   --emergency: #fcebeb;
-  --emergency-foreground: #791f1f;
-  --disclaimer: #f8f9fa;
-  --disclaimer-foreground: #888888;
-  --pill-done: #e1f5ee;
-  --pill-done-foreground: #085041;
+  --emergency-foreground: #a3262a;
+  --disclaimer: #f3f6f4;
+  --disclaimer-foreground: #55665f;
+  --pill-done: #ddf0e7;
+  --pill-done-foreground: #0c4a3b;
   --pill-pending: #faeeda;
   --pill-pending-foreground: #633806;
   --pill-missed: #fcebeb;
@@ -110,6 +114,13 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

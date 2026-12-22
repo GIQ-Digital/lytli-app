@@ -6,7 +6,7 @@ import { getActiveUserId } from "@/lib/auth-helpers"
 import { and, eq, gte } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { hasInvalidTimes, normalizeTime, parseTimes } from "@/lib/schedule"
-import { localDateKey } from "@/lib/timezone"
+import { localDateKey, zonedParts } from "@/lib/timezone"
 import { getUserTimeZone } from "@/lib/user-time-zone"
 import { after } from "next/server"
 import { notifyFamily } from "@/lib/family-notify"
@@ -228,4 +228,38 @@ export async function getTodaySchedule(): Promise<Dose[]> {
   }
   doses.sort((a, b) => a.time.localeCompare(b.time))
   return doses
+}
+
+export type WeekDay = { date: string; expected: number; taken: number }
+
+/** The last 7 days, oldest first, with how many doses were due and how many were marked as taken. */
+export async function getWeekDoses(): Promise<WeekDay[]> {
+  const userId = await getActiveUserId()
+  const [meds, timeZone] = await Promise.all([getMedications(), getUserTimeZone(userId)])
+  const todayUtc = Date.parse(`${localDateKey(new Date(), timeZone)}T00:00:00Z`)
+  const dates = Array.from({ length: 7 }, (_, i) => new Date(todayUtc - (6 - i) * 86_400_000).toISOString().slice(0, 10))
+
+  const logs = await db
+    .select()
+    .from(medLogs)
+    .where(and(eq(medLogs.userId, userId), eq(medLogs.status, "taken"), gte(medLogs.scheduledFor, `${dates[0]} `)))
+  const taken = new Set(logs.map((l) => `${l.medicationId}@${l.scheduledFor}`))
+
+  return dates.map((date) => {
+    let expected = 0
+    let done = 0
+    for (const m of meds) {
+      const added = zonedParts(m.createdAt, timeZone)
+      const addedAt = `${added.year}-${added.month}-${added.day} ${added.hour}:${added.minute}`
+      for (const time of parseTimes(m.times)) {
+        const slot = `${date} ${time}`
+        const isTaken = taken.has(`${m.id}@${slot}`)
+        // Doses from before the medication was added were never due.
+        if (!isTaken && slot < addedAt) continue
+        expected++
+        if (isTaken) done++
+      }
+    }
+    return { date, expected, taken: done }
+  })
 }
