@@ -1,5 +1,6 @@
 "use server"
 
+import { randomInt } from "node:crypto"
 import { db } from "@/lib/db"
 import { familyMembers, familyInvites } from "@/lib/db/schema"
 import { and, desc, eq } from "drizzle-orm"
@@ -15,7 +16,9 @@ async function getUserId() {
 }
 
 function makeCode() {
-  return Math.random().toString(36).slice(2, 8).toUpperCase()
+  // Unambiguous characters only, since people also type the code by hand.
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  return Array.from({ length: 10 }, () => alphabet[randomInt(alphabet.length)]).join("")
 }
 
 export async function getFamily() {

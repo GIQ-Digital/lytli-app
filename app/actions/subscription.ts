@@ -5,7 +5,6 @@ import { subscriptions } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth-helpers"
 import type { SubscriptionRow } from "@/lib/subscription"
 import { eq } from "drizzle-orm"
-import { revalidatePath } from "next/cache"
 
 export async function getSubscription(): Promise<SubscriptionRow> {
   const userId = await getUserId()
@@ -14,17 +13,10 @@ export async function getSubscription(): Promise<SubscriptionRow> {
   const [created] = await db
     .insert(subscriptions)
     .values({ userId, plan: "free", status: "inactive" })
+    .onConflictDoNothing({ target: subscriptions.userId })
     .returning()
-  return created
-}
-
-export async function cancelPro() {
-  const userId = await getUserId()
-  await db
-    .update(subscriptions)
-    .set({ cancelAtPeriodEnd: true, updatedAt: new Date() })
-    .where(eq(subscriptions.userId, userId))
-  revalidatePath("/profile")
-  revalidatePath("/billing")
-  return { ok: true }
+  if (created) return created
+  // A parallel request created the row first.
+  const [existing] = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
+  return existing
 }

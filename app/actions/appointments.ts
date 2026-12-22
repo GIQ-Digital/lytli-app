@@ -8,6 +8,8 @@ import { revalidatePath } from "next/cache"
 import { after } from "next/server"
 import { queueUpcomingForUser } from "@/lib/notification-queue"
 
+const REMINDER_MINUTES = [15, 60, 1440]
+
 export type AppointmentRow = typeof appointments.$inferSelect
 
 export async function getAppointments(): Promise<AppointmentRow[]> {
@@ -33,20 +35,23 @@ export async function addAppointment(input: {
   title: string
   doctor?: string
   location?: string
-  startsAt: string // ISO datetime-local
+  startsAt: string // ISO instant with its offset, e.g. from Date.toISOString()
   reminderMinutes?: number
   notes?: string
 }) {
   const userId = await getUserId()
   if (!input.title?.trim()) throw new Error("Title required")
-  if (!input.startsAt) throw new Error("Date required")
+  // A date without an offset would be read in the server's time zone and saved hours off.
+  const startsAt = /(?:Z|[+-]\d{2}:\d{2})$/.test(input.startsAt ?? "") ? new Date(input.startsAt) : null
+  if (!startsAt || Number.isNaN(startsAt.getTime())) throw new Error("Date required")
+  const reminderMinutes = REMINDER_MINUTES.includes(input.reminderMinutes ?? 60) ? (input.reminderMinutes ?? 60) : 60
   await db.insert(appointments).values({
     userId,
     title: input.title.trim(),
     doctor: input.doctor?.trim() || null,
     location: input.location?.trim() || null,
-    startsAt: new Date(input.startsAt),
-    reminderMinutes: input.reminderMinutes ?? 60,
+    startsAt,
+    reminderMinutes,
     notes: input.notes?.trim() || null,
   })
   after(() => queueUpcomingForUser(userId).catch((err) => console.error("[appointments] Queue failed:", err)))

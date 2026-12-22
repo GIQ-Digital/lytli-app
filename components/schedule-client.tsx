@@ -3,13 +3,23 @@
 import { useMemo, useState, useTransition } from "react"
 import { Check, MapPin, Plus, Share2, Trash2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { useTimeZone } from "@/components/time-zone-provider"
 import { ScreenHeader } from "@/components/screen-header"
 import { SectionLabel } from "@/components/lytli-ui"
 import { SheetModal, Field, inputClass } from "@/components/sheet-modal"
 import { addAppointment, deleteAppointment, type AppointmentRow } from "@/app/actions/appointments"
+import type { TKey } from "@/lib/i18n"
+import { zonedParts } from "@/lib/timezone"
 import { cn } from "@/lib/utils"
 
-const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+const REMINDER_KEYS: Record<number, TKey> = { 15: "min15", 60: "hour1", 1440: "day1" }
+
+// 2023-01-01 was a Sunday, the first column of the calendar.
+function weekdayLabels(lang: string) {
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" }).replace(".", ""),
+  )
+}
 
 export function ScheduleClient({ appointments }: { appointments: AppointmentRow[] }) {
   const { t, lang } = useLanguage()
@@ -18,17 +28,23 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
   const [copiedId, setCopiedId] = useState<AppointmentRow["id"] | null>(null)
   const [form, setForm] = useState({ title: "", doctor: "", location: "", startsAt: "", reminderMinutes: 60 })
 
+  const timeZone = useTimeZone()
   const now = new Date()
-  const [viewYear, viewMonth] = [now.getFullYear(), now.getMonth()]
+  const today = zonedParts(now, timeZone)
+  const [viewYear, viewMonth, todayDay] = [Number(today.year), Number(today.month) - 1, Number(today.day)]
+  const weekdays = useMemo(() => weekdayLabels(lang), [lang])
 
   const apptDays = useMemo(() => {
     const set = new Set<number>()
     for (const a of appointments) {
-      const d = new Date(a.startsAt)
-      if (d.getFullYear() === viewYear && d.getMonth() === viewMonth) set.add(d.getDate())
+      const d = zonedParts(new Date(a.startsAt), timeZone)
+      if (Number(d.year) === viewYear && Number(d.month) - 1 === viewMonth) set.add(Number(d.day))
     }
     return set
-  }, [appointments, viewYear, viewMonth])
+  }, [appointments, viewYear, viewMonth, timeZone])
+
+  const upcoming = appointments.filter((a) => new Date(a.startsAt) >= now)
+  const past = appointments.filter((a) => new Date(a.startsAt) < now).reverse()
 
   const cells = useMemo(() => {
     const firstDay = new Date(viewYear, viewMonth, 1).getDay()
@@ -39,14 +55,14 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
     return arr
   }, [viewYear, viewMonth])
 
-  const monthLabel = now.toLocaleDateString(lang, { month: "long", year: "numeric" })
+  const monthLabel = now.toLocaleDateString(lang, { month: "long", year: "numeric", timeZone })
 
   async function shareAppointment(a: AppointmentRow) {
     const d = new Date(a.startsAt)
     const lines = [
       a.title,
-      d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-      d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
+      d.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone }),
+      d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone }),
     ]
     if (a.location?.trim()) lines.push(a.location.trim())
     const text = lines.join("\n")
@@ -73,10 +89,71 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
     e.preventDefault()
     if (!form.title.trim() || !form.startsAt) return
     startTransition(async () => {
-      await addAppointment(form)
+      // The picked time is in the phone's time zone; send the exact instant to the server.
+      await addAppointment({ ...form, startsAt: new Date(form.startsAt).toISOString() })
       setForm({ title: "", doctor: "", location: "", startsAt: "", reminderMinutes: 60 })
       setOpen(false)
     })
+  }
+
+  function renderAppointment(a: AppointmentRow, isPast = false) {
+    const d = new Date(a.startsAt)
+    return (
+      <div key={a.id} className="mb-2.5 flex items-start gap-3.5 rounded-2xl border border-border bg-card p-4">
+        <div className="min-w-[44px] rounded-[10px] bg-primary px-2.5 py-1.5 text-center text-primary-foreground">
+          <div className="text-[10px] uppercase text-primary-foreground/80">
+            {d.toLocaleDateString(lang, { month: "short", timeZone })}
+          </div>
+          <div className="text-[22px] font-semibold leading-none">{Number(zonedParts(d, timeZone).day)}</div>
+        </div>
+        <div className="flex-1">
+          <div className="mb-0.5 text-sm font-semibold text-foreground">{a.title}</div>
+          <div className="mb-1.5 text-xs text-muted-foreground">
+            {d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone })}
+            {a.location ? ` · ${a.location}` : ""}
+          </div>
+          {!isPast && (
+            <span className="inline-block rounded-full bg-mint px-2.5 py-0.5 text-[11px] text-green-darker">
+              {t("reminderSet")}
+              {REMINDER_KEYS[a.reminderMinutes] ? ` · ${t(REMINDER_KEYS[a.reminderMinutes])}` : ""}
+            </span>
+          )}
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => shareAppointment(a)}
+              className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary cursor-pointer"
+            >
+              {copiedId === a.id ? <Check className="h-3.5 w-3.5 text-primary" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copiedId === a.id ? t("copied") : t("shareAppointment")}
+            </button>
+            {a.location?.trim() ? (
+              <a
+                href={`https://maps.google.com/?q=${encodeURIComponent(a.location.trim())}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("openInMapsLabel")}
+                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                {t("openInMaps")}
+              </a>
+            ) : null}
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {copiedId === a.id ? t("copied") : ""}
+          </span>
+        </div>
+        <button
+          type="button"
+          aria-label={t("delete")}
+          onClick={() => startTransition(async () => { await deleteAppointment(a.id) })}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-pill-missed hover:text-destructive cursor-pointer"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -91,7 +168,7 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
             </div>
           ))}
           {cells.map((c, i) => {
-            const isToday = c.day === now.getDate()
+            const isToday = c.day === todayDay
             const hasApt = c.day != null && apptDays.has(c.day)
             return (
               <div
@@ -113,67 +190,12 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
 
       <SectionLabel>{t("upcoming")}</SectionLabel>
 
-      {appointments.length === 0 ? (
+      {upcoming.length === 0 ? (
         <p className="mb-3 rounded-2xl border border-border bg-card p-4 text-[13px] text-muted-foreground">
           {t("noAppointments")}
         </p>
       ) : (
-        appointments.map((a) => {
-          const d = new Date(a.startsAt)
-          return (
-            <div key={a.id} className="mb-2.5 flex items-start gap-3.5 rounded-2xl border border-border bg-card p-4">
-              <div className="min-w-[44px] rounded-[10px] bg-primary px-2.5 py-1.5 text-center text-primary-foreground">
-                <div className="text-[10px] uppercase text-primary-foreground/80">
-                  {d.toLocaleDateString(lang, { month: "short" })}
-                </div>
-                <div className="text-[22px] font-semibold leading-none">{d.getDate()}</div>
-              </div>
-              <div className="flex-1">
-                <div className="mb-0.5 text-sm font-semibold text-foreground">{a.title}</div>
-                <div className="mb-1.5 text-xs text-muted-foreground">
-                  {d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
-                  {a.location ? ` · ${a.location}` : ""}
-                </div>
-                <span className="inline-block rounded-full bg-mint px-2.5 py-0.5 text-[11px] text-green-darker">
-                  {t("reminderSet")}
-                </span>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => shareAppointment(a)}
-                    className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary cursor-pointer"
-                  >
-                    {copiedId === a.id ? <Check className="h-3.5 w-3.5 text-primary" /> : <Share2 className="h-3.5 w-3.5" />}
-                    {copiedId === a.id ? t("copied") : t("shareAppointment")}
-                  </button>
-                  {a.location?.trim() ? (
-                    <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(a.location.trim())}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={t("openInMapsLabel")}
-                      className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
-                    >
-                      <MapPin className="h-3.5 w-3.5" />
-                      {t("openInMaps")}
-                    </a>
-                  ) : null}
-                </div>
-                <span className="sr-only" aria-live="polite">
-                  {copiedId === a.id ? t("copied") : ""}
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label={t("delete")}
-                onClick={() => startTransition(async () => { await deleteAppointment(a.id) })}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-pill-missed hover:text-destructive cursor-pointer"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          )
-        })
+        upcoming.map((a) => renderAppointment(a))
       )}
 
       <button
@@ -184,6 +206,13 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
         <Plus className="h-4 w-4" />
         {t("addAppointment")}
       </button>
+
+      {past.length > 0 && (
+        <div className="mt-5">
+          <SectionLabel>{t("pastAppointments")}</SectionLabel>
+          {past.map((a) => renderAppointment(a, true))}
+        </div>
+      )}
 
       <SheetModal open={open} onClose={() => setOpen(false)} title={t("addAppointment")}>
         <form onSubmit={submit}>

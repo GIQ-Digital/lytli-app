@@ -6,6 +6,8 @@ import { getRegionForCountry, TRIAL_DAYS } from "@/lib/pricing"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { getSession, getUserId } from "@/lib/auth-helpers"
+import { getSubscription } from "@/app/actions/subscription"
+import { isPro, subscriptionPeriodEnd } from "@/lib/subscription"
 import { revalidatePath } from "next/cache"
 
 /** Region is derived server-side from Vercel's geo header so clients can't pick a cheaper price. */
@@ -18,6 +20,9 @@ export async function getRequestRegion() {
 export async function startProCheckout() {
   const session = await getSession()
   if (!session?.user) throw new Error("Unauthorized")
+
+  // A second checkout would leave the user paying for two subscriptions.
+  if (isPro(await getSubscription())) throw new Error("Already subscribed")
 
   const { country, region } = await getRequestRegion()
   const priceId = getPriceIdForRegion(region)
@@ -57,7 +62,7 @@ export async function confirmProCheckout(sessionId: string) {
   }
 
   const sub = typeof checkout.subscription === "object" ? checkout.subscription : null
-  const periodEnd = sub?.trial_end ?? sub?.items?.data?.[0]?.current_period_end ?? null
+  const periodEnd = sub ? subscriptionPeriodEnd(sub) : null
   const status = sub?.status ?? "active"
 
   await db

@@ -16,7 +16,7 @@ import {
   type Dose,
   type DoseStatus,
 } from "@/app/actions/medications"
-import { parseTimes } from "@/lib/schedule"
+import { hasInvalidTimes, parseTimes } from "@/lib/schedule"
 import { COMMON_MEDICATIONS } from "@/lib/common-medications"
 import { cn } from "@/lib/utils"
 
@@ -36,6 +36,7 @@ export function MedicationsClient({ meds, doses }: { meds: MedRow[]; doses: Dose
   const [editingId, setEditingId] = useState<number | null>(null)
   const [pending, startTransition] = useTransition()
   const [form, setForm] = useState(EMPTY_FORM)
+  const [timesError, setTimesError] = useState(false)
 
   const statusLabel: Record<DoseStatus, string> = {
     pending: t("pending"),
@@ -65,11 +66,13 @@ export function MedicationsClient({ meds, doses }: { meds: MedRow[]; doses: Dose
     setOpen(false)
     setEditingId(null)
     setForm(EMPTY_FORM)
+    setTimesError(false)
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) return
+    if (hasInvalidTimes(form.times)) return setTimesError(true)
     startTransition(async () => {
       if (editingId !== null) await updateMedication(editingId, form)
       else await addMedication(form)
@@ -95,7 +98,9 @@ export function MedicationsClient({ meds, doses }: { meds: MedRow[]; doses: Dose
           >
             <button
               type="button"
-              aria-label={d.taken ? "Marcar como não tomado" : "Marcar como tomado"}
+              aria-label={`${d.taken ? t("markNotTaken") : t("markTaken")}: ${d.name}`}
+              aria-pressed={d.taken}
+              disabled={pending}
               onClick={() => startTransition(async () => { await toggleDose(d.medicationId, d.time) })}
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors cursor-pointer",
@@ -204,8 +209,17 @@ export function MedicationsClient({ meds, doses }: { meds: MedRow[]; doses: Dose
               className={inputClass}
               placeholder="08:00, 20:00"
               value={form.times}
-              onChange={(e) => setForm((f) => ({ ...f, times: e.target.value }))}
+              aria-invalid={timesError}
+              onChange={(e) => {
+                setTimesError(false)
+                setForm((f) => ({ ...f, times: e.target.value }))
+              }}
             />
+            {timesError && (
+              <span role="alert" className="mt-1.5 block text-xs text-destructive">
+                {t("invalidTimes")}
+              </span>
+            )}
           </Field>
           <Field label={`${t("medNotes")} (${t("optional")})`}>
             <input

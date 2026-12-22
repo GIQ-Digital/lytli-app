@@ -4,6 +4,8 @@ import { useState, useTransition } from "react"
 import { HeartPulse } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { setPatientStatus, type PatientStatusValue } from "@/app/actions/patient-status"
+import { useTimeZone } from "@/components/time-zone-provider"
+import { localDateKey } from "@/lib/timezone"
 import { cn } from "@/lib/utils"
 
 const OPTIONS: { value: PatientStatusValue; key: "statusWell" | "statusSoso" | "statusUnwell"; active: string }[] = [
@@ -24,10 +26,14 @@ export function PatientStatusCard({
   updatedAt: string | null
 }) {
   const { t, lang } = useLanguage()
+  const timeZone = useTimeZone()
   const [status, setStatus] = useState(initialStatus)
   const [lastUpdate, setLastUpdate] = useState(updatedAt)
   const [error, setError] = useState(false)
   const [pending, startTransition] = useTransition()
+
+  const updatedToday =
+    lastUpdate !== null && localDateKey(new Date(lastUpdate), timeZone) === localDateKey(new Date(), timeZone)
 
   function choose(next: PatientStatusValue) {
     if (pending || next === status) return
@@ -56,7 +62,12 @@ export function PatientStatusCard({
         </h2>
         {lastUpdate && (
           <span className="text-[11px] text-muted-foreground">
-            {new Date(lastUpdate).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+            {new Date(lastUpdate).toLocaleString(lang, {
+              ...(updatedToday ? {} : { day: "numeric" as const, month: "short" as const }),
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone,
+            })}
           </span>
         )}
       </div>

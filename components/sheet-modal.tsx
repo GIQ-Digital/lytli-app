@@ -28,7 +28,7 @@ export function SheetModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <button aria-label="Close" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-[430px] rounded-t-3xl border border-border bg-card p-5 pb-8 shadow-xl">
+      <div className="relative z-10 max-h-[90dvh] w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-t-3xl border border-border bg-card p-5 pb-8 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button

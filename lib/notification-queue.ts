@@ -3,64 +3,18 @@ import { start } from "workflow/api"
 import { db } from "@/lib/db"
 import { appointments, medications, notificationPrefs, notificationQueue } from "@/lib/db/schema"
 import { parseTimes } from "@/lib/schedule"
+import { localDateKey, resolveTimeZone, zonedTimeToUtc } from "@/lib/timezone"
 import { deliverScheduledNotification } from "@/workflows/scheduled-notification"
 
-export const DEFAULT_TIME_ZONE = "America/Sao_Paulo"
 const DAY_MS = 24 * 60 * 60_000
-const APPOINTMENT_LEAD_MS = 60 * 60_000
+const MINUTE_MS = 60_000
+// Longest reminder the app offers (1 day before the appointment).
+const MAX_APPOINTMENT_LEAD_MS = DAY_MS
 // A reminder queued a few seconds late is still delivered instead of dropped.
 const GRACE_MS = 2 * 60_000
 
 export type MedicationPayload = { medicationId: number; time: string; localDate: string }
 export type AppointmentPayload = { appointmentId: number; startsAt: string }
-
-export function resolveTimeZone(timeZone: string | null | undefined) {
-  if (!timeZone) return DEFAULT_TIME_ZONE
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone })
-    return timeZone
-  } catch {
-    return DEFAULT_TIME_ZONE
-  }
-}
-
-function zonedParts(instant: Date, timeZone: string) {
-  return Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(instant)
-      .map((p) => [p.type, p.value]),
-  )
-}
-
-export function localDateKey(instant: Date, timeZone: string) {
-  const p = zonedParts(instant, timeZone)
-  return `${p.year}-${p.month}-${p.day}`
-}
-
-function offsetMs(instant: Date, timeZone: string) {
-  const p = zonedParts(instant, timeZone)
-  const wallClockAsUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second)
-  return wallClockAsUtc - Math.floor(instant.getTime() / 1000) * 1000
-}
-
-/** Converts a wall-clock date and time in a time zone to the matching UTC instant. */
-export function zonedTimeToUtc(date: string, time: string, timeZone: string) {
-  const [y, m, d] = date.split("-").map(Number)
-  const [h, min] = time.split(":").map(Number)
-  const wallClock = Date.UTC(y, m - 1, d, h ?? 0, min ?? 0)
-  const first = wallClock - offsetMs(new Date(wallClock), timeZone)
-  // Second pass corrects the offset when a DST change falls between the two instants.
-  return new Date(wallClock - offsetMs(new Date(first), timeZone))
-}
 
 type QueueRow = typeof notificationQueue.$inferInsert
 
@@ -99,23 +53,25 @@ async function buildUserReminders(userId: string, now: Date): Promise<QueueRow[]
   }
 
   const appts = await db
-    .select({ id: appointments.id, startsAt: appointments.startsAt })
+    .select({ id: appointments.id, startsAt: appointments.startsAt, reminderMinutes: appointments.reminderMinutes })
     .from(appointments)
     .where(
       and(
         eq(appointments.userId, userId),
-        gte(appointments.startsAt, new Date(from + APPOINTMENT_LEAD_MS)),
-        lt(appointments.startsAt, new Date(until + APPOINTMENT_LEAD_MS)),
+        gte(appointments.startsAt, new Date(from)),
+        lt(appointments.startsAt, new Date(until + MAX_APPOINTMENT_LEAD_MS)),
       ),
     )
 
   for (const appt of appts) {
+    const remindAt = appt.startsAt.getTime() - appt.reminderMinutes * MINUTE_MS
+    if (remindAt < from || remindAt >= until) continue
     const payload: AppointmentPayload = { appointmentId: appt.id, startsAt: appt.startsAt.toISOString() }
     rows.push({
       userId,
       type: "appointment",
       dedupeKey: `appt:${appt.id}:${appt.startsAt.toISOString()}`,
-      scheduledAt: new Date(appt.startsAt.getTime() - APPOINTMENT_LEAD_MS),
+      scheduledAt: new Date(remindAt),
       payload,
     })
   }
@@ -169,7 +125,7 @@ export async function queueUpcomingForAllUsers(now = new Date()) {
       .where(
         and(
           gte(appointments.startsAt, now),
-          lt(appointments.startsAt, new Date(now.getTime() + DAY_MS + APPOINTMENT_LEAD_MS)),
+          lt(appointments.startsAt, new Date(now.getTime() + DAY_MS + MAX_APPOINTMENT_LEAD_MS)),
         ),
       ),
   ])

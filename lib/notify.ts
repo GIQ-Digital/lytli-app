@@ -141,18 +141,20 @@ export async function sendNotification({
   userLanguage: Lang
   url?: string
 }): Promise<{ channel: "push" | "email" | "none" }> {
+  // Emails need a full address: a relative path like "/schedule" opens nothing there.
+  const target = new URL(url, APP_URL).href
   const localizedTitle = pick(title, userLanguage)
   const localizedBody = pick(body, userLanguage)
 
   try {
-    const delivered = await sendPush(userId, localizedTitle, localizedBody, url)
+    const delivered = await sendPush(userId, localizedTitle, localizedBody, target)
     if (delivered > 0) return { channel: "push" }
   } catch (err) {
     console.error("[notify] Push step failed:", err)
   }
 
   try {
-    if (await sendEmail(userId, localizedTitle, localizedBody, url)) return { channel: "email" }
+    if (await sendEmail(userId, localizedTitle, localizedBody, target)) return { channel: "email" }
   } catch (err) {
     console.error("[notify] Email step failed:", err)
   }

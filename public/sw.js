@@ -48,7 +48,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  const target = (event.notification.data && event.notification.data.url) || APP_URL
+  const target = new URL((event.notification.data && event.notification.data.url) || APP_URL, self.location.origin).href
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const existing = windows.find((w) => w.url.startsWith(target))

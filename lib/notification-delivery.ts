@@ -3,14 +3,27 @@ import { db } from "@/lib/db"
 import { appointments, medLogs, medications, notificationPrefs, notificationQueue } from "@/lib/db/schema"
 import { sendNotification, type LocalizedText } from "@/lib/notify"
 import { asLang, type NotifyLang } from "@/lib/family-notify"
-import { parseTimes } from "@/lib/schedule"
-import { resolveTimeZone, type AppointmentPayload, type MedicationPayload } from "@/lib/notification-queue"
+import { normalizeTime, parseTimes } from "@/lib/schedule"
+import { resolveTimeZone } from "@/lib/timezone"
+import { type AppointmentPayload, type MedicationPayload } from "@/lib/notification-queue"
+
+const APPOINTMENT_TITLES: Record<number, LocalizedText> = {
+  15: { pt: "Consulta em 15 minutos", en: "Appointment in 15 minutes", es: "Cita en 15 minutos" },
+  60: { pt: "Consulta em 1 hora", en: "Appointment in 1 hour", es: "Cita en 1 hora" },
+  1440: { pt: "Consulta amanhã", en: "Appointment tomorrow", es: "Cita mañana" },
+}
+const DEFAULT_APPOINTMENT_TITLE: LocalizedText = {
+  pt: "Lembrete de consulta",
+  en: "Appointment reminder",
+  es: "Recordatorio de cita",
+}
 
 type Message = { title: LocalizedText; body: LocalizedText; url: string }
 type QueueEntry = typeof notificationQueue.$inferSelect
 
 async function medicationMessage(entry: QueueEntry): Promise<Message | null> {
-  const { medicationId, time, localDate } = entry.payload as MedicationPayload
+  const { medicationId, time: queuedTime, localDate } = entry.payload as MedicationPayload
+  const time = normalizeTime(queuedTime) ?? queuedTime
   const [med] = await db
     .select()
     .from(medications)
@@ -54,7 +67,7 @@ async function appointmentMessage(entry: QueueEntry, lang: NotifyLang, timeZone:
   const time = appt.startsAt.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone })
   const detail = [appt.title, time, appt.location].filter(Boolean).join(" · ")
   return {
-    title: { pt: "Consulta em 1 hora", en: "Appointment in 1 hour", es: "Cita en 1 hora" },
+    title: APPOINTMENT_TITLES[appt.reminderMinutes] ?? DEFAULT_APPOINTMENT_TITLE,
     body: { pt: detail, en: detail, es: detail },
     url: "/schedule",
   }

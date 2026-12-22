@@ -148,6 +148,13 @@ export function AccountClient({
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         </button>
         <Link
+          href="/profile"
+          className="flex items-center gap-3 border-b border-mint py-3.5 text-[13px] font-medium text-foreground"
+        >
+          <span className="flex-1">{t("profileAndCheckin")}</span>
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
+        <Link
           href="/privacy"
           className="flex items-center gap-3 border-b border-mint py-3.5 text-[13px] font-medium text-foreground"
         >
