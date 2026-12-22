@@ -17,7 +17,7 @@ const REMINDER_KEYS: Record<number, TKey> = { 15: "min15", 60: "hour1", 1440: "d
 const DAY_MS = 86_400_000
 
 const actionClass =
-  "flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-semibold cursor-pointer"
+  "flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[15px] font-semibold cursor-pointer"
 const weekButtonClass =
   "flex h-10 w-8 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
 
@@ -119,7 +119,7 @@ export function ScheduleClient({ appointments }: { appointments: AppointmentRow[
             {t("openInMaps")}
           </a>
         )}
-        <button type="button" onClick={() => shareAppointment(a)} className={cn(actionClass, className, "flex-[1.35]")}>
+        <button type="button" onClick={() => shareAppointment(a)} className={cn(actionClass, className)}>
           {copiedId === a.id ? (
             <Check className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           ) : (
